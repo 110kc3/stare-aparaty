@@ -2,6 +2,11 @@
 
 Ideas to improve Stare Aparaty. Ordered roughly by impact-per-effort within each section. None of these are committed to — treat this as a backlog to cherry-pick from.
 
+## Current work — 2026-12-02
+
+- [x] **Stop the intermittent Pages deploy failures.** Scheduled OLX runs [45432567118](https://github.com/110kc3/stare-aparaty/actions/runs/45432567118), [45649224088](https://github.com/110kc3/stare-aparaty/actions/runs/45649224088) and [46775686580](https://github.com/110kc3/stare-aparaty/actions/runs/46775686580) uploaded the `github-pages` artifact, but `deploy-pages@v5` queried it 0.4 s later and the API listed zero artifacts. `discover-cameras.yml` and `deploy-pages.yml` now build and upload in one job and deploy in a separate `deploy` job (`needs:` the build), so the artifact is listed before the deploy looks for it.
+- **Still red by design:** "Refresh Allegro prices" ([46488162871](https://github.com/110kc3/stare-aparaty/actions/runs/46488162871)) fails until the owner action below is done; no repository secrets are configured.
+
 ## Current work — 2026-11-19
 
 - [x] **Make the Allegro price refresh fail visibly.** The 2026-11-16 scheduled run ([43894747199](https://github.com/110kc3/stare-aparaty/actions/runs/43894747199)) reported success while logging that `ALLEGRO_CLIENT_ID`/`ALLEGRO_CLIENT_SECRET` were missing, so eight prices kept their 2026-07-06 check date. `refresh-allegro.yml` now runs `refresh-allegro.js --strict`; tests cover the strict exit code and the workflow flag. Expected: the workflow stays red until the owner adds both repository secrets.
