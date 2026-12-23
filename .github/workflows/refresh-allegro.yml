@@ -33,6 +33,7 @@ jobs:
           ALLEGRO_CLIENT_SECRET: ${{ secrets.ALLEGRO_CLIENT_SECRET }}
 
       - name: Rebuild catalog if prices updated
+        if: ${{ !cancelled() }}
         run: |
           if [ -n "$(git status --porcelain scripts/allegro-products.json)" ]; then
             echo "Allegro products changed. Rebuilding catalog..."
@@ -40,6 +41,7 @@ jobs:
           fi
 
       - name: Commit refreshed product data
+        if: ${{ !cancelled() }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

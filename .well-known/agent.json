@@ -32,7 +32,7 @@
     {
       "id": "film_and_gear_prices",
       "name": "Film stock and developing gear prices",
-      "description": "GET /allegro-products.json (keyed by slug) returns {label, price in PLN, lastChecked, optional available}; unavailable entries have an empty price for the recommended film stocks and developing/scanning equipment.",
+      "description": "GET /allegro-products.json (keyed by slug) returns {label, price in PLN, lastChecked, optional available}; unavailable entries have an empty price for the recommended film stocks and developing/scanning equipment. A price whose lastChecked is more than 30 days old is outdated: do not quote it as current.",
       "tags": ["film", "prices", "accessories"],
       "examples": [
         "What black-and-white film does this site recommend and what does it cost?"

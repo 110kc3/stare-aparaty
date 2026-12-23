@@ -7,7 +7,7 @@ Live Website: https://stareaparaty.com/ (GitHub Pages)
 ## Highlights
 
 - **Automated Listing Discovery:** Crawls OLX seller pages, parses Open Graph/JSON-LD metadata, and normalizes listing cards
-- **Allegro Affiliate Integration:** Campaign links for 15 curated film stocks and accessories; prices are maintained by hand in `scripts/allegro-products.json` (the weekly API refresh workflow runs with `--strict`, so it fails visibly until the `ALLEGRO_CLIENT_ID` and `ALLEGRO_CLIENT_SECRET` repository secrets are set)
+- **Allegro Affiliate Integration:** Campaign links for 15 curated film stocks and accessories; prices are maintained by hand in `scripts/allegro-products.json` (the weekly API refresh workflow runs with `--strict`, so it fails visibly until the `ALLEGRO_CLIENT_ID` and `ALLEGRO_CLIENT_SECRET` repository secrets are set, and when a product cannot be checked). A price checked more than 30 days ago is hidden: the card shows "Cena na Allegro" and keeps its link. The amount returns at the first build after a new check
 - **Guide Generator:** Programmatically builds 12 buyer guides (`poradniki/`) cross-linked directly to active camera listings
 - **Zero-Dependency Native Tests:** Comprehensive suite covering metadata extraction, ad-state gating, HTML generation, and sitemap lastmod fidelity
 

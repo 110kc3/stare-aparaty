@@ -2,6 +2,12 @@
 
 Ideas to improve Stare Aparaty. Ordered roughly by impact-per-effort within each section. None of these are committed to — treat this as a backlog to cherry-pick from.
 
+## Current work — 2026-12-23
+
+- [x] **Do not show old Allegro prices as current.** All 14 amounts were checked on 2026-07-06 or 2026-10-13. A price now shows only for 30 days after its `lastChecked` date (`PRICE_STALE_DAYS`, the limit that already produced the build warnings). After that the card shows "Cena na Allegro", the affiliate link stays, and the footer names no check date. The daily build applies the limit, so a new check brings the amount back without a code change. The stored prices and dates in `scripts/allegro-products.json` are unchanged, and the agent card and `llms.txt` state the 30-day limit.
+- [x] **Fail the strict Allegro refresh when products cannot be checked.** `refresh-allegro.js --strict` exited 0 when the API refused every product. It now exits 1 if any product is flagged, but saves the successful checks first; the workflow commits them even when that step fails. An unchanged price now also saves its new check date, because without it a stable price would stay hidden. A product already marked unavailable that still has no offer is not a failure.
+- **Still open for the owner:** the Allegro API secrets (item of 2026-11-19 below). Until then the amounts stay hidden, unless prices are checked by hand and entered with the real check date.
+
 ## Current work — 2026-12-02
 
 - [x] **Stop the intermittent Pages deploy failures.** Scheduled OLX runs [45432567118](https://github.com/110kc3/stare-aparaty/actions/runs/45432567118), [45649224088](https://github.com/110kc3/stare-aparaty/actions/runs/45649224088) and [46775686580](https://github.com/110kc3/stare-aparaty/actions/runs/46775686580) uploaded the `github-pages` artifact, but `deploy-pages@v5` queried it 0.4 s later and the API listed zero artifacts. `discover-cameras.yml` and `deploy-pages.yml` now build and upload in one job and deploy in a separate `deploy` job (`needs:` the build), so the artifact is listed before the deploy looks for it.

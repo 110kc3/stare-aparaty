@@ -21,7 +21,6 @@ const {
   classifyType,
   groupByType,
   renderCard,
-  loadAllegroProducts,
   buildAllegroAffiliateUrl,
   loadAdsConfig,
   normalizeAdsConfig,
@@ -375,7 +374,7 @@ test('the footer only mentions Google ads when ads are actually on', () => {
   const off = renderIndex(items, ADS_OFF);
   assert.ok(!off.includes('reklamy Google'), 'ads-off footer must not advertise ads that do not load');
   assert.match(off, /linki afiliacyjne/);
-  assert.match(off, /Ceny orientacyjne/);
+  assert.match(off, /cenę[^.]* zobaczysz po kliknięciu w produkt\./);
 
   assert.match(renderIndex(items, ADS_ON), /Strona wyświetla też reklamy Google\./);
 });
@@ -410,9 +409,9 @@ const MARKETPLACES = [
 test('summarizePriceFreshness names the entry that sets the published date', () => {
   const summary = summarizePriceFreshness(MARKETPLACES, '2026-08-11');
 
-  assert.equal(summary.published, '2026-06-22', 'the footer date is the oldest lastChecked');
-  assert.deepEqual(summary.laggards.map((entry) => entry.key), ['LAGGARD']);
-  assert.equal(summary.nextDate, '2026-07-20', 'refreshing the laggard would move the date here');
+  assert.equal(summary.published, '2026-07-20', 'the footer date is the oldest check that is still current');
+  assert.deepEqual(summary.laggards.map((entry) => entry.key), ['fresh2']);
+  assert.equal(summary.nextDate, '2026-08-01', 'refreshing the laggard would move the date here');
 
   assert.deepEqual(summary.stale.map((entry) => entry.key), ['LAGGARD']);
   assert.equal(summary.stale[0].ageDays, 50);
@@ -445,7 +444,9 @@ test('reportPriceFreshness collapses the all-stale case into one line', () => {
   const stalenessLines = warnings.filter((line) => /nieodświeżan/.test(line));
   assert.equal(stalenessLines.length, 1, `expected one collapsed line, got:\n${warnings.join('\n')}`);
   assert.match(stalenessLines[0], /Wszystkie 3 cen/);
-  assert.ok(warnings.some((line) => /ustawiana przez: allegro\/A/.test(line)));
+  assert.match(stalenessLines[0], /najstarsza 2026-06-22, najnowsza 2026-07-06/);
+  assert.match(stalenessLines[0], /Kwoty są ukryte na stronie/);
+  assert.ok(!warnings.some((line) => /ustawiana przez/.test(line)), 'no price is shown, so no date is published');
 });
 
 test('reportPriceFreshness stays quiet when every price is fresh', () => {
@@ -1024,12 +1025,44 @@ test('template {{ALLEGRO_PRICE_*}} placeholders match the JSON keys exactly', ()
   assert.deepEqual(placeholderKeys, jsonKeys);
 });
 
-test('loadAllegroProducts returns products and the oldest lastChecked date', () => {
-  const loaded = loadAllegroProducts();
-  assert.ok(Object.keys(loaded.products).length > 0);
-  assert.match(loaded.lastRefreshed, /^\d{4}-\d{2}-\d{2}$/);
-  const allDates = Object.values(loaded.products).map((p) => p.lastChecked).sort();
-  assert.equal(loaded.lastRefreshed, allDates[0]);
+const PRICED_PRODUCTS = Object.fromEntries(Object.entries(ALLEGRO_PRODUCTS).map(([key, data]) => [
+  key,
+  { ...data, price: data.available === false ? '' : '12,34 zł', lastChecked: '2026-10-01' },
+]));
+
+const priceChips = (html) => [...html.matchAll(/<span class="product-card__price">([^<]*)<\/span>/g)].map((m) => m[1]);
+const affiliateLinks = (html) => [...html.matchAll(/<a class="product-card" href="([^"]+)"/g)].map((m) => m[1]);
+const renderPrices = (today, products) => renderIndex([], ADS_OFF, { today, products });
+
+test('Allegro prices are hidden once their check is more than 30 days old', () => {
+  const onLimit = renderPrices('2026-10-31', PRICED_PRODUCTS);
+  assert.equal(priceChips(onLimit).filter((chip) => chip === '12,34 zł').length, 14);
+  assert.match(onLimit, /Ceny orientacyjne — sprawdzone 2026-10-01,/);
+
+  const expired = renderPrices('2026-11-01', PRICED_PRODUCTS);
+  assert.ok(!expired.includes('12,34'));
+  assert.equal(priceChips(expired).filter((chip) => chip === 'Cena na Allegro').length, 14);
+  assert.equal(priceChips(expired).filter((chip) => chip === 'Obecnie niedostępny').length, 1);
+  assert.doesNotMatch(expired, /sprawdzone 2026|\{\{/);
+  assert.match(expired, /Aktualną cenę filmów i akcesoriów zobaczysz po kliknięciu w produkt\./);
+  assert.deepEqual(affiliateLinks(expired), affiliateLinks(onLimit));
+});
+
+test('a fresh check brings an Allegro price back and dates the footer', () => {
+  const products = {
+    ...PRICED_PRODUCTS,
+    'tri-x-400': { ...PRICED_PRODUCTS['tri-x-400'], price: 'od 55,00 zł', lastChecked: '2026-12-21' },
+  };
+  const html = renderPrices('2026-12-23', products);
+  assert.deepEqual(priceChips(html).filter((chip) => chip.includes('zł')), ['od 55,00 zł']);
+  assert.match(html, /sprawdzone 2026-12-21,/);
+});
+
+test('an Allegro price with a missing, invalid or future check date is hidden', () => {
+  for (const lastChecked of ['', undefined, 'wczoraj', '2027-01-01']) {
+    const products = { ...PRICED_PRODUCTS, 'tri-x-400': { ...PRICED_PRODUCTS['tri-x-400'], price: '99,99 zł', lastChecked } };
+    assert.ok(!renderPrices('2026-10-02', products).includes('99,99'), String(lastChecked));
+  }
 });
 
 test('all retail cards use the configured Allegro destination and campaign', () => {

@@ -566,7 +566,7 @@ function createPlaceholderImage(title) {
   return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 }
 
-function renderIndex(items, adsConfig) {
+function renderIndex(items, adsConfig, { today = todayInWarsaw(), products = loadAllegroProducts().products } = {}) {
   let rendered = fs.readFileSync(TEMPLATE_FILE, 'utf8');
   const ads = adsConfig || loadAdsConfig();
 
@@ -575,8 +575,6 @@ function renderIndex(items, adsConfig) {
     timeStyle: 'short',
     timeZone: 'Europe/Warsaw',
   }).format(new Date());
-
-  const allegro = loadAllegroProducts();
 
   rendered = rendered
     .split('{{COUNT}}').join(String(items.length))
@@ -595,12 +593,12 @@ function renderIndex(items, adsConfig) {
     )
     .split('{{AD_SLOT_FOOTER}}').join(renderAdUnit(ads, 'footer', { className: 'ad-slot--wide' }));
 
-  for (const [key, data] of Object.entries(allegro.products)) {
+  for (const [key, data] of Object.entries(products)) {
     rendered = rendered
       .split(`{{ALLEGRO_URL_${key}}}`)
       .join(escapeAttribute(buildAllegroAffiliateUrl(data.url)))
       .split(`{{ALLEGRO_PRICE_${key}}}`)
-      .join(escapeHtml(data.available === false ? 'Obecnie niedostępny' : data.price || ''));
+      .join(escapeHtml(allegroPriceLabel(data, today)));
     if (data.image) {
       rendered = rendered
         .split(`{{ALLEGRO_IMAGE_${key}}}`)
@@ -609,8 +607,8 @@ function renderIndex(items, adsConfig) {
   }
 
   rendered = rendered
-    .split('{{LAST_REFRESHED}}')
-    .join(escapeHtml(allegro.lastRefreshed));
+    .split('{{PRICE_NOTE}}')
+    .join(escapeHtml(allegroPriceNote(products, today)));
 
   return rendered;
 }
@@ -1167,6 +1165,32 @@ function daysBetween(fromIsoDate, toIsoDate) {
   return Math.floor((to - from) / 86400000);
 }
 
+function isCheckCurrent(lastChecked, today, staleDays = PRICE_STALE_DAYS) {
+  const ageDays = lastChecked ? daysBetween(lastChecked, today) : null;
+  return ageDays !== null && ageDays >= 0 && ageDays <= staleDays;
+}
+
+function showsAllegroPrice(data, today) {
+  return data.available !== false && !!data.price && isCheckCurrent(data.lastChecked, today);
+}
+
+function allegroPriceLabel(data, today) {
+  if (data.available === false) {
+    return 'Obecnie niedostępny';
+  }
+  return showsAllegroPrice(data, today) ? data.price : 'Cena na Allegro';
+}
+
+function allegroPriceNote(products, today) {
+  const oldestShown = Object.values(products)
+    .filter((data) => showsAllegroPrice(data, today))
+    .map((data) => data.lastChecked)
+    .sort()[0];
+  return oldestShown
+    ? `Ceny orientacyjne — sprawdzone ${oldestShown}, aktualną cenę zobaczysz po kliknięciu w produkt.`
+    : 'Aktualną cenę filmów i akcesoriów zobaczysz po kliknięciu w produkt.';
+}
+
 function summarizePriceFreshness(marketplaces, today, staleDays = PRICE_STALE_DAYS) {
   const entries = [];
   for (const marketplace of marketplaces) {
@@ -1187,9 +1211,10 @@ function summarizePriceFreshness(marketplaces, today, staleDays = PRICE_STALE_DA
     .filter((entry) => entry.ageDays !== null && entry.ageDays > staleDays)
     .sort((a, b) => b.ageDays - a.ageDays);
 
-  const published = dated.map((entry) => entry.lastChecked).sort()[0] || '';
-  const laggards = dated.filter((entry) => entry.lastChecked === published);
-  const nextDate = [...new Set(dated.map((entry) => entry.lastChecked))].sort()[1] || '';
+  const current = dated.filter((entry) => isCheckCurrent(entry.lastChecked, today, staleDays));
+  const currentDates = [...new Set(current.map((entry) => entry.lastChecked))].sort();
+  const [published = '', nextDate = ''] = currentDates;
+  const laggards = current.filter((entry) => entry.lastChecked === published);
 
   return { entries, stale, undated, published, laggards, nextDate };
 }
@@ -1205,20 +1230,20 @@ function reportPriceFreshness(summary, { annotate = false } = {}) {
 
   for (const entry of summary.undated) {
     warn(`Cena bez daty sprawdzenia: ${entry.marketplace}/${entry.key} (${entry.label}) `
-      + '— nie wchodzi do daty w stopce, więc może być dowolnie stara.');
+      + '— kwota jest ukryta na stronie.');
   }
 
   const dated = summary.entries.filter((entry) => entry.lastChecked);
   if (summary.stale.length > 0 && summary.stale.length === dated.length) {
-    const newest = dated.map((entry) => entry.lastChecked).sort().pop();
+    const dates = dated.map((entry) => entry.lastChecked).sort();
     warn(`Wszystkie ${dated.length} cen jest nieodświeżanych od ponad ${PRICE_STALE_DAYS} dni `
-      + `(najstarsza ${summary.published}, najnowsza ${newest}). `
-      + 'Odśwież scripts/allegro-products.json.');
+      + `(najstarsza ${dates[0]}, najnowsza ${dates.at(-1)}). `
+      + 'Kwoty są ukryte na stronie. Odśwież scripts/allegro-products.json.');
   } else {
     const listed = summary.stale.slice(0, 5);
     for (const entry of listed) {
       warn(`Cena nieodświeżana ${entry.ageDays} dni: ${entry.marketplace}/${entry.key} `
-        + `(${entry.label}, ${entry.lastChecked}).`);
+        + `(${entry.label}, ${entry.lastChecked}); kwota jest ukryta na stronie.`);
     }
     if (summary.stale.length > listed.length) {
       warn(`…oraz ${summary.stale.length - listed.length} kolejnych pozycji z ceną starszą `
@@ -1253,18 +1278,13 @@ function buildAllegroAffiliateUrl(rawUrl) {
 
 function loadAllegroProducts() {
   if (!fs.existsSync(ALLEGRO_PRODUCTS_FILE)) {
-    return { products: {}, lastRefreshed: '' };
+    return { products: {} };
   }
   try {
-    const products = JSON.parse(fs.readFileSync(ALLEGRO_PRODUCTS_FILE, 'utf8'));
-    const dates = Object.values(products)
-      .map((p) => p && p.lastChecked)
-      .filter(Boolean)
-      .sort();
-    return { products, lastRefreshed: dates[0] || '' };
+    return { products: JSON.parse(fs.readFileSync(ALLEGRO_PRODUCTS_FILE, 'utf8')) };
   } catch (error) {
     console.warn(`Could not read ${ALLEGRO_PRODUCTS_FILE}: ${error.message}`);
-    return { products: {}, lastRefreshed: '' };
+    return { products: {} };
   }
 }
 

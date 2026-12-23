@@ -156,6 +156,7 @@ async function refreshAllegroProducts(options = {}) {
   }
 
   let updatedCount = 0;
+  let checkedCount = 0;
   let flaggedCount = 0;
   const errors = [];
 
@@ -207,6 +208,10 @@ async function refreshAllegroProducts(options = {}) {
         ? mapOfferResponse(body, item, checkDate)
         : mapProductResponse(body, item, checkDate);
 
+      if (mapped.error && item.available === false) {
+        continue;
+      }
+
       if (mapped.error) {
         const msg = `Product "${key}" (${item.label}) mapped with error: ${mapped.error}`;
         errors.push(msg);
@@ -214,13 +219,12 @@ async function refreshAllegroProducts(options = {}) {
         continue;
       }
 
-      if (mapped.price && mapped.price !== item.price) {
+      if (mapped.price !== item.price) {
         item.price = mapped.price;
-        item.lastChecked = mapped.lastChecked;
         updatedCount++;
-      } else if (mapped.price) {
-        item.lastChecked = mapped.lastChecked;
       }
+      item.lastChecked = mapped.lastChecked;
+      checkedCount++;
 
       if (mapped.image && !item.image) {
         item.image = mapped.image;
@@ -232,31 +236,32 @@ async function refreshAllegroProducts(options = {}) {
     }
   }
 
-  return { products, updatedCount, flaggedCount, errors };
+  return { products, updatedCount, checkedCount, flaggedCount, errors };
 }
 
-async function main() {
-  const clientId = process.env.ALLEGRO_CLIENT_ID;
-  const clientSecret = process.env.ALLEGRO_CLIENT_SECRET;
-  const isStrict = process.argv.includes('--strict');
-  const isDryRun = process.argv.includes('--dry-run');
+async function main({ args = process.argv.slice(2), env = process.env, fetchFn = fetch, productsPath = PRODUCTS_PATH } = {}) {
+  const clientId = env.ALLEGRO_CLIENT_ID;
+  const clientSecret = env.ALLEGRO_CLIENT_SECRET;
+  const isStrict = args.includes('--strict');
+  const isDryRun = args.includes('--dry-run');
 
   if (!clientId || !clientSecret) {
     const msg = 'ALLEGRO_CLIENT_ID or ALLEGRO_CLIENT_SECRET is missing. Cannot fetch live Allegro prices.';
     if (isStrict) {
       console.error(`::error::${msg}`);
-      process.exitCode = 1;
-      return;
+      return 1;
     }
     console.warn(`::warning::${msg}`);
     console.log('Skipping live price refresh. Pass credentials or run tests with mock data.');
-    return;
+    return 0;
   }
 
   console.log('Authenticating with Allegro OAuth...');
-  const { products, updatedCount, flaggedCount, errors } = await refreshAllegroProducts({
+  const { products, updatedCount, checkedCount, flaggedCount, errors } = await refreshAllegroProducts({
+    products: JSON.parse(fs.readFileSync(productsPath, 'utf8')),
     clientId,
     clientSecret,
+    fetchFn,
   });
 
   if (errors.length > 0) {
@@ -265,19 +270,29 @@ async function main() {
     }
   }
 
-  console.log(`Allegro price refresh complete: ${updatedCount} prices updated, ${flaggedCount} flagged for manual review.`);
+  console.log(`Allegro price refresh complete: ${checkedCount} prices checked, ${updatedCount} changed, ${flaggedCount} flagged for manual review.`);
 
-  if (!isDryRun && updatedCount > 0) {
-    fs.writeFileSync(PRODUCTS_PATH, JSON.stringify(products, null, 2) + '\n', 'utf8');
-    console.log(`Saved updated prices to ${PRODUCTS_PATH}`);
+  if (!isDryRun && checkedCount > 0) {
+    fs.writeFileSync(productsPath, JSON.stringify(products, null, 2) + '\n', 'utf8');
+    console.log(`Saved checked prices to ${productsPath}`);
   }
+
+  if (isStrict && flaggedCount > 0) {
+    console.error(`::error::${flaggedCount} Allegro products could not be checked. Their old check dates are unchanged.`);
+    return 1;
+  }
+  return 0;
 }
 
 if (require.main === module) {
-  main().catch((err) => {
-    console.error('Fatal error during Allegro refresh:', err);
-    process.exitCode = 1;
-  });
+  main()
+    .then((exitCode) => {
+      process.exitCode = exitCode;
+    })
+    .catch((err) => {
+      console.error('Fatal error during Allegro refresh:', err);
+      process.exitCode = 1;
+    });
 }
 
 module.exports = {
@@ -287,6 +302,7 @@ module.exports = {
   mapProductResponse,
   fetchAllegroToken,
   refreshAllegroProducts,
+  main,
   ALLEGRO_AUTH_URL,
   ALLEGRO_API_BASE,
 };
