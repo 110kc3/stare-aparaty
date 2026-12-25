@@ -2,6 +2,11 @@
 
 Ideas to improve Stare Aparaty. Ordered roughly by impact-per-effort within each section. None of these are committed to — treat this as a backlog to cherry-pick from.
 
+## Current work — 2026-12-25
+
+- [x] **Fill OLX ads from a local folder.** `olx-uploader/` holds a Chrome extension and a folder checker; see its [README](olx-uploader/README.md). The owner publishes each ad. Tested in Chromium on a React copy of the form.
+- [ ] **Verify the extension on the live OLX form** with one real ad, then correct any selector that fails.
+
 ## Current work — 2026-12-23
 
 - [x] **Do not show old Allegro prices as current.** All 14 amounts were checked on 2026-07-06 or 2026-10-13. A price now shows only for 30 days after its `lastChecked` date (`PRICE_STALE_DAYS`, the limit that already produced the build warnings). After that the card shows "Cena na Allegro", the affiliate link stays, and the footer names no check date. The daily build applies the limit, so a new check brings the amount back without a code change. The stored prices and dates in `scripts/allegro-products.json` are unchanged, and the agent card and `llms.txt` state the 30-day limit.

@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Stare Aparaty – OLX ad filler",
+  "description": "Fills the OLX ad form from a local folder. You check and publish each ad yourself.",
+  "version": "0.1.0",
+  "minimum_chrome_version": "120",
+  "action": { "default_title": "Open the ad list" },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "permissions": ["storage", "unlimitedStorage"],
+  "host_permissions": ["https://www.olx.pl/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://www.olx.pl/adding/*", "https://www.olx.pl/nowe-ogloszenie/*"],
+      "js": ["fill-form.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

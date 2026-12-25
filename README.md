@@ -30,6 +30,7 @@ AdSense ships disabled (`enabled: false` in `scripts/ads-config.json`): the buil
 ## Documentation
 
 - [Accepted Worklist](TODO.md)
+- [OLX Ad Filler](olx-uploader/README.md)
 - [Monetization & AdSense Setup](ADSENSE.md)
 - [Growth Plan](GROWTH-PLAN.md)
 - [LLM Discovery Manifest](llms.txt)

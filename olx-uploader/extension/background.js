@@ -1,0 +1,41 @@
+import { getAd } from './ad-store.js';
+
+const BASE64_CHUNK = 0x8000;
+
+function toBase64(buffer) {
+  const bytes = new Uint8Array(buffer);
+  let binary = '';
+  for (let start = 0; start < bytes.length; start += BASE64_CHUNK) {
+    binary += String.fromCharCode(...bytes.subarray(start, start + BASE64_CHUNK));
+  }
+  return btoa(binary);
+}
+
+async function adForTab(tabId) {
+  const key = `tab-${tabId}`;
+  const adId = (await chrome.storage.session.get(key))[key];
+  return adId ? getAd(adId) : undefined;
+}
+
+async function answer(message, tabId) {
+  const ad = await adForTab(tabId);
+  if (!ad) return null;
+  if (message.type === 'get-ad') {
+    const { id, title, description, price, category } = ad;
+    return { id, title, description, price, category, photoCount: ad.photos.length };
+  }
+  if (message.type === 'get-photo') {
+    const photo = ad.photos[message.index];
+    return { name: photo.name, type: photo.type, base64: toBase64(await photo.arrayBuffer()) };
+  }
+  return null;
+}
+
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  answer(message, sender.tab?.id).then(sendResponse, () => sendResponse(null));
+  return true;
+});
+
+chrome.action.onClicked.addListener(() => {
+  chrome.tabs.create({ url: chrome.runtime.getURL('ad-list.html') });
+});

@@ -1,6 +1,11 @@
+const browserGlobals = Object.fromEntries(
+  ['document', 'window', 'chrome', 'indexedDB', 'File', 'URL', 'Event', 'DataTransfer',
+    'MutationObserver', 'setTimeout', 'clearTimeout', 'atob', 'btoa'].map((name) => [name, 'readonly']),
+);
+
 export default [
   {
-    files: ['scripts/**/*.js', 'test/**/*.js'],
+    files: ['scripts/**/*.js', 'test/**/*.js', 'olx-uploader/*.js'],
     languageOptions: {
       ecmaVersion: 2023,
       sourceType: 'commonjs',
@@ -41,6 +46,18 @@ export default [
       eqeqeq: ['error', 'smart'],
       'no-var': 'error',
       'prefer-const': 'error',
+    },
+  },
+  {
+    files: ['olx-uploader/extension/**/*.js'],
+    languageOptions: { ecmaVersion: 2023, sourceType: 'module', globals: browserGlobals },
+    rules: {
+      'no-undef': 'error',
+      'no-unused-vars': 'error',
+      'no-unreachable': 'error',
+      'prefer-const': 'error',
+      'no-var': 'error',
+      eqeqeq: 'error',
     },
   },
 ];

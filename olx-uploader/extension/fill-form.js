@@ -1,0 +1,147 @@
+const FIELD_WAIT_MS = 15000;
+const CATEGORY_WAIT_MS = 5 * 60 * 1000;
+const SELECTORS = {
+  title: '[data-testid="posting-title"]',
+  description: '[data-cy="posting-description-text"], #posting-description-text',
+  price: '[data-testid="price-input"]',
+  photoInput: '[data-testid="attach-photos-input"]',
+  uploadedPhoto: '[data-cy="photo-icon"][data-testid^="PhotoItem"] img',
+  suggestedCategory: '[data-testid="posting-suggested-categories-item"]',
+};
+
+function editableIn(selector) {
+  const node = document.querySelector(selector);
+  if (!node) return null;
+  return node.matches('input, textarea') ? node : node.querySelector('input, textarea');
+}
+
+function waitFor(find, timeoutMs) {
+  return new Promise((resolve) => {
+    const found = find();
+    if (found) {
+      resolve(found);
+      return;
+    }
+    const finish = (result) => {
+      observer.disconnect();
+      clearTimeout(timer);
+      resolve(result);
+    };
+    const observer = new MutationObserver(() => {
+      const appeared = find();
+      if (appeared) finish(appeared);
+    });
+    const timer = setTimeout(() => finish(null), timeoutMs);
+    observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true });
+  });
+}
+
+function typeInto(field, value) {
+  field.focus();
+  field.value = value;
+  field.dispatchEvent(new Event('input', { bubbles: true }));
+  field.dispatchEvent(new Event('change', { bubbles: true }));
+  field.blur();
+}
+
+async function fillText(selector, value, timeoutMs = FIELD_WAIT_MS) {
+  const field = await waitFor(() => editableIn(selector), timeoutMs);
+  if (!field) return 'not found, fill it by hand';
+  typeInto(field, value);
+  return 'filled';
+}
+
+function findSuggestedCategory(category) {
+  return [...document.querySelectorAll(SELECTORS.suggestedCategory)]
+    .find((node) => node.textContent.includes(category));
+}
+
+async function pickCategory(category) {
+  const suggestion = await waitFor(() => findSuggestedCategory(category), FIELD_WAIT_MS);
+  if (!suggestion) return `choose Elektronika > Fotografia > ${category}`;
+  suggestion.click();
+  return `${category} chosen, check it`;
+}
+
+async function fetchPhoto(index) {
+  const photo = await chrome.runtime.sendMessage({ type: 'get-photo', index });
+  if (!photo) throw new Error('the ad list lost this photo');
+  const bytes = Uint8Array.from(atob(photo.base64), (character) => character.charCodeAt(0));
+  return new File([bytes], photo.name, { type: photo.type });
+}
+
+async function attachPhotos(photoCount) {
+  if (document.querySelector(SELECTORS.uploadedPhoto)) return 'skipped, the form already has photos';
+  const input = await waitFor(() => document.querySelector(SELECTORS.photoInput), FIELD_WAIT_MS);
+  if (!input) return 'not found, add them by hand';
+  const transfer = new DataTransfer();
+  for (let index = 0; index < photoCount; index += 1) transfer.items.add(await fetchPhoto(index));
+  input.files = transfer.files;
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+  return `${photoCount} sent, wait for the upload`;
+}
+
+function createPanel(ad) {
+  const host = document.createElement('div');
+  host.id = 'stare-aparaty-panel';
+  const root = host.attachShadow({ mode: 'open' });
+  root.innerHTML = `
+    <style>
+      section { position: fixed; right: 16px; bottom: 16px; z-index: 2147483647; width: 320px; padding: 16px;
+        font: 14px/1.5 system-ui, sans-serif; color: #1d2326; background: #fff; border: 1px solid #7f8c91; border-radius: 6px; }
+      h2 { font-size: 15px; margin: 0 0 8px; }
+      ul { margin: 8px 0; padding-left: 18px; }
+      button { font: inherit; padding: 6px 12px; cursor: pointer; }
+    </style>
+    <section>
+      <h2></h2>
+      <p>If OLX asks about an unfinished ad, start a new one first.</p>
+      <button type="button">Fill this form</button>
+      <ul></ul>
+    </section>`;
+  root.querySelector('h2').textContent = `${ad.id} — ${ad.title}`;
+  document.body.append(host);
+  return {
+    button: root.querySelector('button'),
+    clear: () => root.querySelector('ul').replaceChildren(),
+    report: (text) => {
+      const line = document.createElement('li');
+      line.textContent = text;
+      root.querySelector('ul').append(line);
+      return line;
+    },
+  };
+}
+
+async function runStep(panel, label, step) {
+  const line = panel.report(`${label}: working…`);
+  try {
+    line.textContent = `${label}: ${await step()}`;
+  } catch (error) {
+    line.textContent = `${label}: failed (${error.message}), do it by hand`;
+  }
+}
+
+async function fillForm(ad, panel) {
+  panel.clear();
+  await runStep(panel, 'Title', () => fillText(SELECTORS.title, ad.title));
+  await runStep(panel, 'Category', () => pickCategory(ad.category));
+  await runStep(panel, 'Photos', () => attachPhotos(ad.photoCount));
+  await runStep(panel, 'Description', () => fillText(SELECTORS.description, ad.description));
+  await runStep(panel, 'Price', () => fillText(SELECTORS.price, String(ad.price), CATEGORY_WAIT_MS));
+  panel.report('You: set the condition, location and delivery');
+  panel.report('You: check any fee, then publish');
+}
+
+async function start() {
+  const ad = await chrome.runtime.sendMessage({ type: 'get-ad' });
+  if (!ad) return;
+  const panel = createPanel(ad);
+  panel.button.addEventListener('click', async () => {
+    panel.button.disabled = true;
+    await fillForm(ad, panel);
+    panel.button.disabled = false;
+  });
+}
+
+start();
