@@ -1,8 +1,11 @@
 globalThis.adDetails = (() => {
   const CONDITION_LABELS = { used: 'Używane', damaged: 'Uszkodzone', new: 'Nowe' };
   const CONDITION_FIELD = /^Stan\s*\*?$/i;
-  const CHOICES = 'button, [role="button"], [role="radio"], [role="option"], label';
-  const OPENERS = '[role="combobox"], button, input, [tabindex="0"]';
+  const CONDITION_FIELD_NODE = '[data-cy="parameters.state"], [data-testid="field-parameters.state"]';
+  const OPENERS = '[role="combobox"], input, button, [tabindex="0"]';
+  const OPTIONS = '[role="option"]';
+  const OPEN_WAIT_MS = 1500;
+  const DESCRIPTION_MAX = 1500;
   const LOCATION_INPUT = '[data-cy="location-search-input"], [data-testid="autosuggest-location-search-input"]';
   const LOCATION_OPTION = '[id^="location-option-"], [id*="-option-"], [data-testid="location-list"] li';
   const PERSON_INPUT = 'input[name="person"]';
@@ -12,8 +15,8 @@ globalThis.adDetails = (() => {
   const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const textOf = (node) => node.textContent.replace(/\s+/g, ' ').trim();
 
-  async function poll(find) {
-    const deadline = Date.now() + WAIT_MS;
+  async function poll(find, timeoutMs = WAIT_MS) {
+    const deadline = Date.now() + timeoutMs;
     for (;;) {
       const found = find();
       if (found) return found;
@@ -29,45 +32,75 @@ globalThis.adDetails = (() => {
   }
 
   function conditionField() {
+    const marked = document.querySelector(CONDITION_FIELD_NODE);
+    if (marked) return marked;
     let field = [...document.querySelectorAll('label, legend, p, span, h3, h4')]
       .find((node) => CONDITION_FIELD.test(textOf(node)));
     while (field && field !== document.body && !field.querySelector(OPENERS)) field = field.parentElement;
     return field && field !== document.body ? field : null;
   }
 
-  function choiceIn(scope, label) {
-    return [...scope.querySelectorAll(CHOICES)].find((node) => textOf(node) === label) ?? null;
+  const conditionButton = (condition) => document.querySelector(
+    `[data-testid="parameters.state_${condition}_active"], [data-testid="parameters.state_${condition}_unactive"]`);
+  const isActiveButton = (node) => Boolean(node?.dataset.testid.endsWith('_active'));
+
+  const visibleOptions = () => [...document.querySelectorAll(OPTIONS)];
+  const optionFor = (label) => visibleOptions().find((node) => textOf(node).startsWith(label)) ?? null;
+
+  function showsChoice(label) {
+    const field = conditionField();
+    if (!field) return false;
+    if ([...field.querySelectorAll('input')].some((input) => input.value === label)) return true;
+    return !field.querySelector(OPTIONS) && textOf(field).includes(label);
   }
 
-  function showsChoice(field, label) {
-    const opener = field.querySelector(OPENERS);
-    return textOf(opener) === label || opener.value === label;
+  function openWithKeyboard(node) {
+    node.focus();
+    node.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', code: 'ArrowDown', bubbles: true, cancelable: true }));
   }
 
-  function isChosen(choice) {
-    const input = choice.control ?? choice.querySelector('input');
-    return globalThis.deliveryForm.isOn(input ?? choice) !== false;
+  async function openConditionList(field) {
+    const openers = [...field.querySelectorAll(OPENERS)];
+    const attempts = [
+      ...openers.map((opener) => () => opener.click()),
+      ...openers.map((opener) => () => press(opener)),
+      ...openers.map((opener) => () => openWithKeyboard(opener)),
+    ];
+    for (const attempt of attempts) {
+      if (visibleOptions().length > 0) return true;
+      attempt();
+      if (await poll(() => visibleOptions().length > 0, OPEN_WAIT_MS)) return true;
+    }
+    return false;
+  }
+
+  async function chooseConditionButton(condition, label) {
+    const node = conditionButton(condition);
+    if (!isActiveButton(node)) (node.querySelector('button') ?? node).click();
+    const chosen = await poll(() => isActiveButton(conditionButton(condition)));
+    return { ok: Boolean(chosen), text: chosen ? label : `${label} was not accepted, choose it` };
   }
 
   async function setCondition(condition) {
     const label = CONDITION_LABELS[condition];
-    const field = await poll(conditionField);
-    if (!field) return { ok: false, text: `field not found, choose ${label}` };
-    const visibleChoice = choiceIn(field, label);
-    if (visibleChoice && field.querySelectorAll(OPENERS).length > 1) {
-      press(visibleChoice);
-      await pause(POLL_MS);
-      const chosen = isChosen(choiceIn(conditionField(), label));
-      return { ok: chosen, text: chosen ? label : `${label} was not accepted, choose it` };
+    if (!await poll(() => conditionButton(condition) || conditionField())) {
+      return { ok: false, text: `field not found, choose ${label}` };
     }
-    if (showsChoice(field, label)) return { ok: true, text: label };
-    press(field.querySelector(OPENERS));
-    const option = await poll(() => [...document.querySelectorAll('[role="option"]')]
-      .find((node) => textOf(node) === label));
-    if (!option) return { ok: false, text: `${label} is not in the list, choose the condition` };
-    press(option);
-    const chosen = Boolean(await poll(() => showsChoice(conditionField(), label)));
-    return { ok: chosen, text: chosen ? label : `${label} was not accepted, choose it` };
+    if (conditionButton(condition)) return chooseConditionButton(condition, label);
+    if (showsChoice(label)) return { ok: true, text: label };
+    if (!await openConditionList(conditionField())) return { ok: false, text: `the list did not open, choose ${label}` };
+    const option = await poll(() => optionFor(label));
+    if (!option) {
+      const available = visibleOptions().map(textOf).join(', ');
+      return { ok: false, text: `${label} is not in the list (${available}), choose the condition` };
+    }
+    option.click();
+    const chosen = await poll(() => showsChoice(label));
+    return { ok: Boolean(chosen), text: chosen ? label : `${label} was not accepted, choose it` };
+  }
+
+  function describeCondition() {
+    return `condition field: ${conditionField()?.outerHTML.slice(0, DESCRIPTION_MAX) ?? 'not found'}`;
   }
 
   async function setLocation(location) {
@@ -93,5 +126,5 @@ globalThis.adDetails = (() => {
     return { ok: true, text: 'filled by OLX' };
   }
 
-  return { setCondition, setLocation, checkContact };
+  return { setCondition, setLocation, checkContact, describeCondition };
 })();

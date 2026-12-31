@@ -120,6 +120,8 @@ test('recognises only a free way to skip promotion', () => {
   assert.equal(isNoPromotionButton('Nie promuj (0 zł)'), true);
   assert.equal(isNoPromotionButton('Nie promuj (9 zł)'), false);
   assert.equal(isNoPromotionButton('Promuj'), false);
+  assert.equal(globalThis.planRules.isConfirmNoPromotionButton('Tak, rezygnuję'), true);
+  assert.equal(globalThis.planRules.isConfirmNoPromotionButton('Nie'), false);
 });
 
 test('rejects an unknown condition', async () => {
@@ -133,6 +135,6 @@ test('only the automatic mode presses the publish button', () => {
   const read = (file) => fs.readFileSync(path.join(extension, file), 'utf8');
   const withPublishButton = fs.readdirSync(extension).filter((file) => /submit/i.test(read(file)));
   assert.deepEqual(withPublishButton, ['publish-ad.js']);
-  assert.match(read('fill-form.js'), /else if \(ad\.isAutomatic\) await runStep\(panel, 'Publish', globalThis\.publishAd\)/);
+  assert.match(read('fill-form.js'), /\} else if \(ad\.isAutomatic\) await runStep\(panel, 'Publish', globalThis\.publishAd\)/);
   assert.equal(read('fill-form.js').match(/publishAd/g).length, 1);
 });

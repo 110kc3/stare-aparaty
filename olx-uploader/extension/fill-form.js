@@ -165,7 +165,7 @@ function createPanel(ad) {
       <h2></h2>
       <p>If OLX asks about an unfinished ad, answer it. Choose “Nie” to start a new ad.</p>
       <button type="button" id="fill">Fill this form</button>
-      <button type="button" id="details">Copy delivery details</button>
+      <button type="button" id="details">Copy details for Claude</button>
       <ul></ul>
     </section>`;
   root.querySelector('h2').textContent = `${ad.id} — ${ad.title}`;
@@ -174,6 +174,7 @@ function createPanel(ad) {
     button: root.querySelector('#fill'),
     detailsButton: root.querySelector('#details'),
     clear: () => root.querySelector('ul').replaceChildren(),
+    lines: () => [...root.querySelectorAll('li')].map((line) => line.textContent),
     report: (text) => {
       const line = document.createElement('li');
       line.textContent = text;
@@ -232,8 +233,10 @@ async function fillForm(ad, panel) {
 
 async function fillAndReport(ad, panel) {
   const failed = await fillForm(ad, panel);
-  if (failed.length > 0) panel.report(`Not published. Check: ${failed.join(', ')}. Then publish it yourself.`);
-  else if (ad.isAutomatic) await runStep(panel, 'Publish', globalThis.publishAd);
+  if (failed.length > 0) {
+    panel.report(`Not published. Check: ${failed.join(', ')}. Then publish it yourself.`);
+    panel.report('To get this fixed, click Copy details for Claude before you change the form, and paste the text.');
+  } else if (ad.isAutomatic) await runStep(panel, 'Publish', globalThis.publishAd);
   else panel.report('Ready. Check the form, then publish it yourself.');
 }
 
@@ -247,8 +250,10 @@ async function start() {
     panel.button.disabled = false;
   };
   panel.button.addEventListener('click', () => fillOnce({ ...ad, isAutomatic: false }));
-  panel.detailsButton.addEventListener('click', () => runStep(panel, 'Delivery details', async () => {
-    await navigator.clipboard.writeText(globalThis.deliveryForm.describe());
+  panel.detailsButton.addEventListener('click', () => runStep(panel, 'Details', async () => {
+    await navigator.clipboard.writeText([
+      ...panel.lines(), globalThis.adDetails.describeCondition(), globalThis.deliveryForm.describe(),
+    ].join('\n'));
     return done('copied, paste them to Claude');
   }));
   if (ad.isAutomatic) await fillOnce(ad);

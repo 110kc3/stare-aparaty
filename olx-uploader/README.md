@@ -88,7 +88,7 @@ The extension presses the button only when all of these are true:
 
 It presses the button once for each opened form. In other cases it changes nothing.
 
-The setting **Choose “Nie promuj”** (on by default) presses „Nie promuj” or „Dodaj bez promowania” once. It does not press a button that shows a price above 0 zł.
+The setting **Choose “Nie promuj”** (on by default) presses „Nie promuj” or „Dodaj bez promowania” once. It then confirms „Tak, rezygnuję” in the window „Rezygnujesz z promowania?”. It does not press a button that shows a price above 0 zł.
 
 ## Auto-extend
 
@@ -98,12 +98,12 @@ The ad list page has the setting **Auto-extend every 30 days** (autoprzedłużan
 
 The ad list page has the delivery settings: on or off, the default parcel size (`M`) and the carriers to leave on (only `InPost Paczkomat`). The extension turns the other carriers off. It never turns on an option that makes the seller pay for the delivery.
 
-OLX loads the delivery section from separate code that is not public. The extension therefore finds the switch, sizes and carriers by their visible labels. If a label does not match, it reports this and changes nothing for that part. **Copy delivery details** in the panel copies the labels and states of the section, so that the match can be corrected.
+OLX loads the delivery section from separate code that is not public. The extension therefore finds the switch, sizes and carriers by their visible labels. If a label does not match, it reports this and changes nothing for that part. **Copy details for Claude** in the panel copies the step results, the condition field and the labels and states of the delivery section, so that the match can be corrected.
 
 ## Limits
 
 Checked on 2026-12-25 in the OLX form code: title 16–70 characters, 8 photos in the photography categories, 5 MB for each photo. The API documentation gives 80–9000 characters for the description.
 
-The selectors in `fill-form.js` come from the published OLX form code. The owner tested version 0.1.0 on the live form on 2026-12-31: title, photos and price worked. Version 0.2.0 adds the first screen, the desktop description field and delivery. Version 0.3.0 adds auto-extend. Version 0.4.0 adds the negotiable price and the payment page; the text of that page comes from the owner, not from the OLX code. Version 0.5.0 adds the automatic mode and „Nie promuj”. They were tested in Chromium on a React copy of the form, because OLX refuses automated browsers; the live test is pending. If OLX changes the form, the panel names each field that must be filled by hand.
+The selectors in `fill-form.js` come from the published OLX form code. The owner tested version 0.1.0 on the live form on 2026-12-31: title, photos and price worked. Version 0.2.0 adds the first screen, the desktop description field and delivery. Version 0.3.0 adds auto-extend. Version 0.4.0 adds the negotiable price and the payment page; the text of that page comes from the owner, not from the OLX code. Version 0.5.0 adds the automatic mode and „Nie promuj”. The live test on 2026-12-31 stopped at the condition and the carriers, and at the window „Rezygnujesz z promowania?”. Version 0.5.1 changes these three steps. They were tested in Chromium on a React copy of the form, because OLX refuses automated browsers; the live test is pending. If OLX changes the form, the panel names each field that must be filled by hand.
 
 The [OLX terms](https://pomoc.olx.pl/olxplhelp/s/article/aktualny-regulamin-V32-olx) allow one private account for each person and one ad for each item in free categories. Ads over the free limit of a category cost money.

@@ -2,6 +2,7 @@ globalThis.deliveryForm = (() => {
   const { DELIVERY, carrierOf, sizeOf, enablesDelivery } = globalThis.deliveryRules;
   const SECTION_WAIT_MS = 15000;
   const OPTIONS_WAIT_MS = 5000;
+  const CHANGE_WAIT_MS = 4000;
   const POLL_MS = 250;
   const LABEL_MAX = 160;
   const TOGGLES = 'input[type="checkbox"], input[type="radio"], [role="switch"], [role="checkbox"], [role="radio"]';
@@ -103,21 +104,43 @@ globalThis.deliveryForm = (() => {
     return find()?.on ? `size ${size}` : `size ${size} clicked, check it`;
   }
 
-  const carrierOptions = () => options(TOGGLES)
-    .map((option) => ({ ...option, carrier: carrierOf(option.label) }))
-    .filter(({ carrier }) => carrier);
+  function carrierGroups() {
+    const groups = new Map();
+    for (const option of options(TOGGLES)) {
+      const carrier = carrierOf(option.label);
+      if (carrier) groups.set(carrier, [...(groups.get(carrier) ?? []), option]);
+    }
+    return groups;
+  }
+
+  const isCarrierOn = (carrier) => (carrierGroups().get(carrier) ?? []).some(({ on }) => on);
+  const isDisabled = ({ control }) => control.disabled || control.getAttribute('aria-disabled') === 'true';
+
+  async function switchCarrier(carrier, wanted) {
+    const hasChanged = () => isCarrierOn(carrier) === wanted;
+    const candidates = () => (carrierGroups().get(carrier) ?? []).filter((option) => wanted || option.on);
+    await poll(() => hasChanged() || candidates().some((option) => !isDisabled(option)), OPTIONS_WAIT_MS);
+    const targets = (option) => [option.control, option.control.labels?.[0], option.control.parentElement].filter(Boolean);
+    const attempts = Math.max(0, ...candidates().map((option) => targets(option).length)) * candidates().length;
+    for (let attempt = 0; attempt < attempts && !hasChanged(); attempt += 1) {
+      const nodes = candidates().flatMap(targets);
+      nodes[attempt % nodes.length]?.click();
+      await poll(hasChanged, CHANGE_WAIT_MS);
+    }
+    return hasChanged();
+  }
 
   async function setCarriers(wanted) {
-    const isWanted = ({ carrier }) => wanted.includes(carrier);
-    const available = await poll(() => (carrierOptions().some(isWanted) ? carrierOptions() : null), OPTIONS_WAIT_MS);
-    if (!available) return `${wanted.join(', ')} not found, carriers not changed`;
-    const isWrong = (option) => option.on !== null && option.on !== isWanted(option);
-    const nextWrong = () => carrierOptions().find((option) => isWanted(option) && isWrong(option))
-      ?? carrierOptions().find((option) => option.control.getAttribute('type') !== 'radio' && isWrong(option));
-    for (let attempt = 0; attempt < available.length && nextWrong(); attempt += 1) await press(nextWrong());
-    if (nextWrong()) return `could not change ${nextWrong().carrier}, check the carriers`;
-    const chosen = carrierOptions().filter(({ on }) => on).map(({ carrier }) => carrier);
-    return chosen.length > 0 ? `only ${[...new Set(chosen)].join(', ')}` : 'check the carriers';
+    const isWantedAvailable = () => [...carrierGroups().keys()].some((carrier) => wanted.includes(carrier));
+    if (!await poll(isWantedAvailable, OPTIONS_WAIT_MS)) return `${wanted.join(', ')} not found, carriers not changed`;
+    const available = [...carrierGroups().keys()];
+    const wantedFirst = [...available.filter((carrier) => wanted.includes(carrier)),
+      ...available.filter((carrier) => !wanted.includes(carrier))];
+    for (const carrier of wantedFirst) {
+      if (!await switchCarrier(carrier, wanted.includes(carrier))) return `could not change ${carrier}, check the carriers`;
+    }
+    const wrong = available.find((carrier) => isCarrierOn(carrier) !== wanted.includes(carrier));
+    return wrong ? `could not change ${wrong}, check the carriers` : `only ${available.filter(isCarrierOn).join(', ')}`;
   }
 
   async function fill({ enabled, parcelSize, carriers }) {

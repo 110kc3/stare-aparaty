@@ -18,7 +18,7 @@ async function adForTab(tabId) {
   return adId ? getAd(adId) : undefined;
 }
 
-const ONE_TIME_STEPS = ['plan', 'promotion'];
+const ONE_TIME_STEPS = ['plan', 'promotion', 'promotion-confirmation'];
 const tabKey = (name, tabId) => `${name}-${tabId}`;
 
 async function isMarked(name, tabId) {
@@ -53,6 +53,7 @@ async function describePlan(ad, tabId) {
     isSent: await isMarked('sent', tabId),
     payIfSold: settings.payIfSold && !await isMarked('plan', tabId),
     noPromotion: settings.noPromotion && !await isMarked('promotion', tabId),
+    confirmNoPromotion: settings.noPromotion && !await isMarked('promotion-confirmation', tabId),
   };
 }
 

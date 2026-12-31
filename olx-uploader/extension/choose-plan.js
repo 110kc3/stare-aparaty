@@ -1,5 +1,8 @@
 (() => {
-  const { isFreePlanButton, isNoPromotionButton, namesPayIfSold, isPayIfSoldCard, mentionsAd } = globalThis.planRules;
+  const {
+    isFreePlanButton, isNoPromotionButton, isConfirmNoPromotionButton, asksAboutPromotion,
+    namesPayIfSold, isPayIfSoldCard, mentionsAd,
+  } = globalThis.planRules;
   const PLAN_READY_MS = 2000;
   const PROMOTION_READY_MS = 800;
   const PURCHASE_PATH = '/purchase/';
@@ -74,6 +77,15 @@
     if (button) await pressOnce('promotion', button, 'Chose „Nie promuj”.');
   }
 
+  async function confirmNoPromotion() {
+    await waitForButton(isConfirmNoPromotionButton);
+    await pause(PROMOTION_READY_MS);
+    const button = findButton(isConfirmNoPromotionButton);
+    if (button && asksAboutPromotion(document.body.textContent)) {
+      await pressOnce('promotion-confirmation', button, 'Confirmed „Tak, rezygnuję”.');
+    }
+  }
+
   async function start() {
     const request = await send('get-plan-request');
     if (!request) return;
@@ -81,6 +93,7 @@
     if (isPastForm || location.pathname.startsWith(PURCHASE_PATH)) await send('ad-added');
     if (request.payIfSold) choosePayIfSold(request.title);
     if (request.noPromotion) declinePromotion();
+    if (request.confirmNoPromotion) confirmNoPromotion();
   }
 
   start();
