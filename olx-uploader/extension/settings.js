@@ -1,6 +1,6 @@
 export const CARRIERS = ['InPost Paczkomat', 'InPost Kurier', 'ORLEN Paczka', 'Poczta Polska', 'DPD', 'DHL', 'GLS'];
 
-export const DEFAULT_SETTINGS = { enabled: true, parcelSize: 'M', carriers: ['InPost Paczkomat'] };
+export const DEFAULT_SETTINGS = { autoExtend: true, enabled: true, parcelSize: 'M', carriers: ['InPost Paczkomat'] };
 
 export async function loadSettings() {
   const { delivery } = await chrome.storage.local.get('delivery');

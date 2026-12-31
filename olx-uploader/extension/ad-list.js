@@ -79,7 +79,8 @@ async function loadFolder(files) {
 }
 
 async function renderSettings() {
-  const { enabled, parcelSize, carriers } = await loadSettings();
+  const { autoExtend, enabled, parcelSize, carriers } = await loadSettings();
+  deliveryForm.autoExtend.checked = autoExtend;
   deliveryForm.enabled.checked = enabled;
   deliveryForm.parcelSize.append(...PARCEL_SIZES.map((size) => element('option', { value: size, textContent: size })));
   deliveryForm.parcelSize.value = parcelSize;
@@ -91,6 +92,7 @@ async function renderSettings() {
 deliveryForm.addEventListener('change', () => {
   const values = new FormData(deliveryForm);
   saveSettings({
+    autoExtend: values.has('autoExtend'),
     enabled: values.has('enabled'),
     parcelSize: values.get('parcelSize'),
     carriers: values.getAll('carrier'),

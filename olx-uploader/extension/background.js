@@ -23,8 +23,9 @@ async function answer(message, tabId) {
   if (!ad) return null;
   if (message.type === 'get-ad') {
     const { id, title, description, price, category } = ad;
-    const delivery = deliveryFor(ad, await loadSettings());
-    return { id, title, description, price, category, delivery, photoCount: ad.photos.length };
+    const settings = await loadSettings();
+    const delivery = deliveryFor(ad, settings);
+    return { id, title, description, price, category, delivery, autoExtend: settings.autoExtend, photoCount: ad.photos.length };
   }
   if (message.type === 'get-photo') {
     const photo = ad.photos[message.index];

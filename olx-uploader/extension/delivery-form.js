@@ -133,5 +133,5 @@ globalThis.deliveryForm = (() => {
     return [`delivery section ${found ? 'found' : 'not found'}`, ...lines].join('\n');
   }
 
-  return { fill, describe };
+  return { fill, describe, isOn };
 })();

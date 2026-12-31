@@ -10,6 +10,7 @@ const SELECTORS = {
   photoInput: '[data-testid="attach-photos-input"]',
   uploadedPhoto: '[data-cy="photo-icon"][data-testid^="PhotoItem"] img',
   category: '[data-testid="posting-select-category"], [data-testid="category-field-container"]',
+  autoExtend: 'input#auto-extension, button#auto-extension, [role="switch"]#auto-extension',
   suggestedCategory: '[data-testid="posting-suggested-categories-item"]',
 };
 
@@ -106,6 +107,16 @@ async function attachPhotos(photoCount) {
   return `${photoCount} sent, wait for the upload`;
 }
 
+async function setAutoExtend(wanted) {
+  const find = () => document.querySelector(SELECTORS.autoExtend);
+  const toggle = await waitFor(find, FIELD_WAIT_MS);
+  if (!toggle) return 'switch not found, set it by hand';
+  const isSet = () => globalThis.deliveryForm.isOn(find() ?? toggle) === wanted;
+  if (globalThis.deliveryForm.isOn(toggle) === null) return 'state not readable, set it by hand';
+  if (!isSet()) toggle.click();
+  return await waitFor(isSet, FIELD_WAIT_MS) ? (wanted ? 'on' : 'off') : 'did not change, set it by hand';
+}
+
 function createPanel(ad) {
   const host = document.createElement('div');
   host.id = 'stare-aparaty-panel';
@@ -157,6 +168,7 @@ async function fillForm(ad, panel) {
   await runStep(panel, 'Photos', () => attachPhotos(ad.photoCount));
   await runStep(panel, 'Description', () => fillText(SELECTORS.description, ad.description));
   await runStep(panel, 'Price', () => fillText(SELECTORS.price, String(ad.price), CATEGORY_WAIT_MS));
+  await runStep(panel, 'Auto-extend', () => setAutoExtend(ad.autoExtend));
   await runStep(panel, 'Delivery', () => globalThis.deliveryForm.fill(ad.delivery));
   panel.report('You: set the condition and location, and check the delivery');
   panel.report('You: check any fee, then publish');

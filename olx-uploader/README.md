@@ -60,6 +60,10 @@ node olx-uploader/check-ads.js ~/olx-ads
 
 After a change in the folder, choose it again. Published marks are kept.
 
+## Auto-extend
+
+The ad list page has the setting **Auto-extend every 30 days** (autoprzedłużanie). It is on by default. OLX ads expire after 30 days without it. If a category has a paid limit, check whether OLX asks for a fee.
+
 ## Delivery settings
 
 The ad list page has the delivery settings: on or off, the default parcel size (`M`) and the carriers to leave on (only `InPost Paczkomat`). The extension turns the other carriers off. It never turns on an option that makes the seller pay for the delivery.
@@ -70,6 +74,6 @@ OLX loads the delivery section from separate code that is not public. The extens
 
 Checked on 2026-12-25 in the OLX form code: title 16–70 characters, 8 photos in the photography categories, 5 MB for each photo. The API documentation gives 80–9000 characters for the description.
 
-The selectors in `fill-form.js` come from the published OLX form code. The owner tested version 0.1.0 on the live form on 2026-12-31: title, photos and price worked. Version 0.2.0 adds the first screen, the desktop description field and delivery. It was tested in Chromium on a React copy of the form, because OLX refuses automated browsers; the live test is pending. If OLX changes the form, the panel names each field that must be filled by hand.
+The selectors in `fill-form.js` come from the published OLX form code. The owner tested version 0.1.0 on the live form on 2026-12-31: title, photos and price worked. Version 0.2.0 adds the first screen, the desktop description field and delivery. Version 0.3.0 adds auto-extend. They were tested in Chromium on a React copy of the form, because OLX refuses automated browsers; the live test is pending. If OLX changes the form, the panel names each field that must be filled by hand.
 
 The [OLX terms](https://pomoc.olx.pl/olxplhelp/s/article/aktualny-regulamin-V32-olx) allow one private account for each person and one ad for each item in free categories. Ads over the free limit of a category cost money.
