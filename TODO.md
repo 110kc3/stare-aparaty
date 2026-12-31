@@ -4,8 +4,7 @@ Ideas to improve Stare Aparaty. Ordered roughly by impact-per-effort within each
 
 ## Current work — 2026-12-25
 
-- [x] **Fill OLX ads from a local folder.** `olx-uploader/` holds a Chrome extension and a folder checker; see its [README](olx-uploader/README.md). The owner publishes each ad. Tested in Chromium on a React copy of the form.
-- [ ] **Verify the extension on the live OLX form** with one real ad, then correct any selector that fails.
+- [x] **Fill OLX ads from a local folder.** The extension worked on the live OLX form on 2026-12-31. It then moved to its own repository, `olx-ad-filler`, and is no longer part of this one.
 
 ## Current work — 2026-12-23
 
