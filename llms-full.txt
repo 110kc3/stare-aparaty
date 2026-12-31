@@ -37,7 +37,7 @@
 
 ## Pelny katalog aparatow
 
-Wygenerowane z olx_meta.json przy ostatnim buildzie. Dostepne: 24, sprzedane: 0.
+Wygenerowane z olx_meta.json przy ostatnim buildzie. Dostepne: 25, sprzedane: 0.
 
 ### Dostepne
 
@@ -52,6 +52,7 @@ Wygenerowane z olx_meta.json przy ostatnim buildzie. Dostepne: 24, sprzedane: 0.
 - Kolekcja aparatów Canon EOS analogi cyfrowe i manualne Gierałtowice — 1200 zł (wczesniej 1700 zł) — https://www.olx.pl/d/oferta/kolekcja-aparatow-canon-eos-analogi-cyfrowe-i-manualne-CID99-ID14b1Zp.html
 - Obiektyw Auto Chinon 28mm f/2.8 Multi-Coated Pentax K Gliwice Sikornik — 159 zł — https://www.olx.pl/d/oferta/obiektyw-auto-chinon-28mm-f-2-8-multi-coated-pentax-k-CID99-ID1dUwlZ.html
 - Obiektyw Makinon 35-70mm f/2.8 Macro Pentax K + futerał Gliwice Wojska Polskiego — 129 zł — https://www.olx.pl/d/oferta/obiektyw-makinon-35-70mm-f-2-8-macro-pentax-k-futeral-CID99-ID1dUwp4.html
+- Obiektyw Miranda MC Macro 70-210mm f/4.5-5.6 Canon FD Gliwice Sikornik — 99 zł — https://www.olx.pl/d/oferta/obiektyw-miranda-mc-macro-70-210mm-f-4-5-5-6-canon-fd-CID99-ID1dUwOG.html
 - Obiektyw Nikon 16-35mm f/4G ED VR AF-S, uszkodzony, na części Gliwice Sikornik — 199 zł — https://www.olx.pl/d/oferta/obiektyw-nikon-16-35mm-f-4g-ed-vr-af-s-uszkodzony-na-czesci-CID99-ID1dUuIZ.html
 - Obiektyw Sigma Zoom-K 70-210mm f/4-5.6 Pentax K Gliwice Sikornik — 89 zł — https://www.olx.pl/d/oferta/obiektyw-sigma-zoom-k-70-210mm-f-4-5-6-pentax-k-CID99-ID1dUwxB.html
 - Obiektyw Tamron 28mm f/2.8 BBAR Multi C Konica AR + futerał Gliwice Sikornik — 179 zł — https://www.olx.pl/d/oferta/obiektyw-tamron-28mm-f-2-8-bbar-multi-c-konica-ar-futeral-CID99-ID1dUwkf.html
