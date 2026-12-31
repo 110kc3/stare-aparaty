@@ -1,6 +1,6 @@
 # OLX ad filler
 
-A Chrome extension that fills the OLX ad form from a local folder. It fills the title, passes the first screen, and fills the category, photos, description, price and OLX delivery. You set the condition and location, check the delivery and any fee, and publish each ad yourself. The extension never presses the publish button on the form and does not read your password. After you publish, it can choose the plan **Zapłać, jeśli sprzedasz** on the payment page.
+A Chrome extension that fills the OLX ad form from a local folder. **List on OLX** fills the form and publishes the ad. **Open form** only fills the form, and you publish it yourself. The extension does not read your password.
 
 ## Why not the OLX API
 
@@ -34,6 +34,7 @@ olx-ads/
 
 - Photo names are `<id>-<number>`. Number 1 is the main photo.
 - `category` is the last level under Elektronika > Fotografia, for example `Obiektywy` or `Aparaty analogowe`.
+- `condition` is optional: `used` (Używane, the default), `damaged` (Uszkodzone) or `new` (Nowe).
 - `parcelSize` is optional: `S`, `M` or `L`. It replaces the default size for this ad.
 - Text in square brackets marks a missing fact. An ad with such text cannot be opened.
 
@@ -53,12 +54,22 @@ node olx-uploader/check-ads.js ~/olx-ads
 
 1. Log in to OLX in the same Chrome profile.
 2. Click the extension icon. Choose the ads folder.
-3. Click Open form on an ad.
-4. Click Fill this form in the panel on the OLX page.
-5. Check every field, then publish.
-6. Go back to the list and click Mark published.
+3. Click **List on OLX** on an ad. Keep the new tab open and visible until it finishes.
+4. If the panel says **Not published**, correct the named fields in that tab and publish the ad yourself.
+
+To publish yourself, click **Open form**, then **Fill this form** in the panel.
+
+The list marks an ad as published when OLX opens the page after the form. Use **Mark published** for ads that you added in another way.
 
 After a change in the folder, choose it again. Published marks are kept.
+
+## Automatic mode
+
+**List on OLX** runs these steps: title, first screen, category, photos, description, price, negotiable price, condition, auto-extend, location, contact, delivery and publish. It publishes only when every step succeeds and the title, description and price still match `ads.json`. It sends each form once.
+
+- The location stays as OLX fills it. The location in the settings is used only when the field is empty.
+- If OLX asks about an unfinished ad, the extension waits for your answer. It does not delete the unfinished ad.
+- An ad with an open form tab cannot be opened a second time.
 
 ## Negotiable price
 
@@ -70,12 +81,14 @@ Some categories cost money, for example Obiektywy. OLX then shows the page „Ak
 
 The extension presses the button only when all of these are true:
 
-- You opened the form in this tab from the ad list.
+- The form in this tab was opened from the ad list.
 - The page shows the title of that ad.
 - The button shows exactly 0 zł.
 - The button is in the „Zapłać, jeśli sprzedasz” box.
 
 It presses the button once for each opened form. In other cases it changes nothing.
+
+The setting **Choose “Nie promuj”** (on by default) presses „Nie promuj” or „Dodaj bez promowania” once. It does not press a button that shows a price above 0 zł.
 
 ## Auto-extend
 
@@ -91,6 +104,6 @@ OLX loads the delivery section from separate code that is not public. The extens
 
 Checked on 2026-12-25 in the OLX form code: title 16–70 characters, 8 photos in the photography categories, 5 MB for each photo. The API documentation gives 80–9000 characters for the description.
 
-The selectors in `fill-form.js` come from the published OLX form code. The owner tested version 0.1.0 on the live form on 2026-12-31: title, photos and price worked. Version 0.2.0 adds the first screen, the desktop description field and delivery. Version 0.3.0 adds auto-extend. Version 0.4.0 adds the negotiable price and the payment page; the text of that page comes from the owner, not from the OLX code. They were tested in Chromium on a React copy of the form, because OLX refuses automated browsers; the live test is pending. If OLX changes the form, the panel names each field that must be filled by hand.
+The selectors in `fill-form.js` come from the published OLX form code. The owner tested version 0.1.0 on the live form on 2026-12-31: title, photos and price worked. Version 0.2.0 adds the first screen, the desktop description field and delivery. Version 0.3.0 adds auto-extend. Version 0.4.0 adds the negotiable price and the payment page; the text of that page comes from the owner, not from the OLX code. Version 0.5.0 adds the automatic mode and „Nie promuj”. They were tested in Chromium on a React copy of the form, because OLX refuses automated browsers; the live test is pending. If OLX changes the form, the panel names each field that must be filled by hand.
 
 The [OLX terms](https://pomoc.olx.pl/olxplhelp/s/article/aktualny-regulamin-V32-olx) allow one private account for each person and one ad for each item in free categories. Ads over the free limit of a category cost money.

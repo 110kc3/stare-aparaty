@@ -1,13 +1,15 @@
 globalThis.planRules = (() => {
   const FREE_PLAN_BUTTON = /^Wybierz i dodaj ogłoszenie\s*\(\s*0(?:[.,]00)?\s*zł\s*\)$/i;
+  const NO_PROMOTION_BUTTON = /^(?:Nie promuj|(?:Dodaj )?bez promowania)(?:\s*\(\s*0(?:[.,]00)?\s*zł\s*\))?$/i;
   const PAY_IF_SOLD = /Zapłać,? jeśli sprzedasz/i;
   const PAID_PER_DAY = /dziennie/i;
 
   const normalize = (text) => text.replace(/\s+/g, ' ').trim();
   const isFreePlanButton = (text) => FREE_PLAN_BUTTON.test(normalize(text));
+  const isNoPromotionButton = (text) => NO_PROMOTION_BUTTON.test(normalize(text));
   const namesPayIfSold = (text) => PAY_IF_SOLD.test(normalize(text));
   const isPayIfSoldCard = (text) => namesPayIfSold(text) && !PAID_PER_DAY.test(text);
   const mentionsAd = (pageText, title) => normalize(pageText).includes(normalize(title));
 
-  return { isFreePlanButton, namesPayIfSold, isPayIfSoldCard, mentionsAd };
+  return { isFreePlanButton, isNoPromotionButton, namesPayIfSold, isPayIfSoldCard, mentionsAd };
 })();

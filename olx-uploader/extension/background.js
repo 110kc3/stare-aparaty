@@ -1,4 +1,4 @@
-import { getAd } from './ad-store.js';
+import { getAd, saveAd } from './ad-store.js';
 import { deliveryFor, isNegotiable, loadSettings } from './settings.js';
 
 const BASE64_CHUNK = 0x8000;
@@ -18,30 +18,53 @@ async function adForTab(tabId) {
   return adId ? getAd(adId) : undefined;
 }
 
-const planKey = (tabId) => `plan-${tabId}`;
+const ONE_TIME_STEPS = ['plan', 'promotion'];
+const tabKey = (name, tabId) => `${name}-${tabId}`;
 
-async function isPlanChosen(tabId) {
-  const key = planKey(tabId);
+async function isMarked(name, tabId) {
+  const key = tabKey(name, tabId);
   return Boolean((await chrome.storage.session.get(key))[key]);
+}
+
+async function claimOnce(name, tabId) {
+  if (await isMarked(name, tabId)) return false;
+  await chrome.storage.session.set({ [tabKey(name, tabId)]: true });
+  return true;
+}
+
+async function describeAd(ad, tabId) {
+  const { id, title, description, price, category, condition = 'used' } = ad;
+  const settings = await loadSettings();
+  return {
+    id, title, description, price, category, condition,
+    delivery: deliveryFor(ad, settings),
+    autoExtend: settings.autoExtend,
+    location: settings.location,
+    negotiable: isNegotiable(ad, settings),
+    photoCount: ad.photos.length,
+    isAutomatic: await isMarked('auto', tabId) && !await isMarked('sent', tabId),
+  };
+}
+
+async function describePlan(ad, tabId) {
+  const settings = await loadSettings();
+  return {
+    title: ad.title,
+    isSent: await isMarked('sent', tabId),
+    payIfSold: settings.payIfSold && !await isMarked('plan', tabId),
+    noPromotion: settings.noPromotion && !await isMarked('promotion', tabId),
+  };
 }
 
 async function answer(message, tabId) {
   const ad = await adForTab(tabId);
   if (!ad) return null;
-  if (message.type === 'get-ad') {
-    const { id, title, description, price, category } = ad;
-    const settings = await loadSettings();
-    const delivery = deliveryFor(ad, settings);
-    const { autoExtend } = settings;
-    const negotiable = isNegotiable(ad, settings);
-    return { id, title, description, price, category, delivery, autoExtend, negotiable, photoCount: ad.photos.length };
-  }
-  if (message.type === 'get-plan-request') {
-    const { payIfSold } = await loadSettings();
-    return payIfSold && !await isPlanChosen(tabId) ? { title: ad.title } : null;
-  }
-  if (message.type === 'plan-chosen') {
-    await chrome.storage.session.set({ [planKey(tabId)]: true });
+  if (message.type === 'get-ad') return describeAd(ad, tabId);
+  if (message.type === 'get-plan-request') return describePlan(ad, tabId);
+  if (message.type === 'publish-started') return claimOnce('sent', tabId);
+  if (message.type === 'claim-step' && ONE_TIME_STEPS.includes(message.step)) return claimOnce(message.step, tabId);
+  if (message.type === 'ad-added') {
+    if (!ad.publishedAt) await saveAd({ ...ad, publishedAt: new Date().toISOString() });
     return true;
   }
   if (message.type === 'get-photo') {

@@ -23,9 +23,18 @@ function element(tag, properties = {}, ...children) {
   return node;
 }
 
-async function openForm(ad) {
+const openTabKey = (ad) => `open-${ad.id}`;
+
+async function hasOpenForm(ad) {
+  const tabId = (await chrome.storage.session.get(openTabKey(ad)))[openTabKey(ad)];
+  if (!tabId) return false;
+  return chrome.tabs.get(tabId).then(() => true, () => false);
+}
+
+async function openForm(ad, isAutomatic) {
+  if (await hasOpenForm(ad)) return;
   const tab = await chrome.tabs.create({ url: 'about:blank' });
-  await chrome.storage.session.set({ [`tab-${tab.id}`]: ad.id });
+  await chrome.storage.session.set({ [`tab-${tab.id}`]: ad.id, [`auto-${tab.id}`]: isAutomatic, [openTabKey(ad)]: tab.id });
   await chrome.tabs.update(tab.id, { url: FORM_URL });
 }
 
@@ -45,8 +54,9 @@ function thumbnail(ad) {
   return image;
 }
 
-function adRow(ad, settings) {
+function adRow(ad, settings, isOpen) {
   const problems = findProblems(ad, ad.photos);
+  const disabled = problems.length > 0 || Boolean(ad.publishedAt) || isOpen;
   const text = element('div', {},
     element('strong', { textContent: `${ad.id} — ${ad.title}` }),
     element('p', { className: 'details', textContent: `${ad.price} zł · ${ad.category} · ${ad.photos.length} photos${ad.parcelSize ? ` · parcel ${ad.parcelSize}` : ''}` }),
@@ -55,13 +65,11 @@ function adRow(ad, settings) {
       checked: isNegotiable(ad, settings),
       onchange: (event) => chooseNegotiable(ad, event.target.checked),
     }), ' Do negocjacji'),
-    element('p', { className: 'problems', textContent: problems.join('; ') }));
+    element('p', { className: 'problems', textContent: problems.join('; ') }),
+    element('p', { className: 'details', textContent: isOpen && !ad.publishedAt ? 'The form is open in a tab. Close that tab to start again.' : '' }));
   const actions = element('div', { className: 'actions' },
-    element('button', {
-      textContent: 'Open form',
-      disabled: problems.length > 0 || Boolean(ad.publishedAt),
-      onclick: () => openForm(ad),
-    }),
+    element('button', { className: 'main', textContent: 'List on OLX', disabled, onclick: () => openForm(ad, true) }),
+    element('button', { textContent: 'Open form', disabled, onclick: () => openForm(ad, false) }),
     element('button', {
       textContent: ad.publishedAt ? 'Undo published' : 'Mark published',
       onclick: () => togglePublished(ad),
@@ -75,7 +83,8 @@ async function render() {
   const published = ads.filter((ad) => ad.publishedAt).length;
   const ready = ads.filter((ad) => !ad.publishedAt && findProblems(ad, ad.photos).length === 0).length;
   summary.textContent = `${ads.length} ads: ${ready} ready, ${published} published`;
-  list.replaceChildren(...ads.map((ad) => adRow(ad, settings)));
+  const openForms = await Promise.all(ads.map(hasOpenForm));
+  list.replaceChildren(...ads.map((ad, index) => adRow(ad, settings, openForms[index])));
 }
 
 async function loadFolder(files) {
@@ -90,9 +99,11 @@ async function loadFolder(files) {
 }
 
 async function renderSettings() {
-  const { negotiable, payIfSold, autoExtend, enabled, parcelSize, carriers } = await loadSettings();
+  const { negotiable, payIfSold, noPromotion, location, autoExtend, enabled, parcelSize, carriers } = await loadSettings();
   deliveryForm.negotiable.checked = negotiable;
   deliveryForm.payIfSold.checked = payIfSold;
+  deliveryForm.noPromotion.checked = noPromotion;
+  deliveryForm.elements.location.value = location;
   deliveryForm.autoExtend.checked = autoExtend;
   deliveryForm.enabled.checked = enabled;
   deliveryForm.parcelSize.append(...PARCEL_SIZES.map((size) => element('option', { value: size, textContent: size })));
@@ -107,6 +118,8 @@ deliveryForm.addEventListener('change', async () => {
   await saveSettings({
     negotiable: values.has('negotiable'),
     payIfSold: values.has('payIfSold'),
+    noPromotion: values.has('noPromotion'),
+    location: values.get('location').trim(),
     autoExtend: values.has('autoExtend'),
     enabled: values.has('enabled'),
     parcelSize: values.get('parcelSize'),
@@ -122,6 +135,11 @@ document.querySelector('#folder').addEventListener('change', async (event) => {
   } catch (error) {
     summary.textContent = `Could not load the folder: ${error.message}`;
   }
+});
+
+chrome.tabs.onRemoved.addListener(render);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) render();
 });
 
 render();

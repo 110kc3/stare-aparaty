@@ -112,9 +112,27 @@ test('an ad choice for a negotiable price wins over the file and the default', a
   assert.match(findProblems({ ...ad, negotiable: 'yes' }, [photo])[0], /negotiable/);
 });
 
-test('the extension never submits the OLX form', () => {
-  for (const file of ['fill-form.js', 'delivery-form.js', 'delivery-rules.js']) {
-    const source = fs.readFileSync(path.join(__dirname, '../olx-uploader/extension', file), 'utf8');
-    assert.doesNotMatch(source, /submit/i);
-  }
+test('recognises only a free way to skip promotion', () => {
+  require('../olx-uploader/extension/plan-rules.js');
+  const { isNoPromotionButton } = globalThis.planRules;
+  assert.equal(isNoPromotionButton(' Nie promuj '), true);
+  assert.equal(isNoPromotionButton('Dodaj bez promowania'), true);
+  assert.equal(isNoPromotionButton('Nie promuj (0 zł)'), true);
+  assert.equal(isNoPromotionButton('Nie promuj (9 zł)'), false);
+  assert.equal(isNoPromotionButton('Promuj'), false);
+});
+
+test('rejects an unknown condition', async () => {
+  const { findProblems } = await rules;
+  assert.deepEqual(findProblems({ ...ad, condition: 'damaged' }, [photo]), []);
+  assert.match(findProblems({ ...ad, condition: 'broken' }, [photo])[0], /condition/);
+});
+
+test('only the automatic mode presses the publish button', () => {
+  const extension = path.join(__dirname, '../olx-uploader/extension');
+  const read = (file) => fs.readFileSync(path.join(extension, file), 'utf8');
+  const withPublishButton = fs.readdirSync(extension).filter((file) => /submit/i.test(read(file)));
+  assert.deepEqual(withPublishButton, ['publish-ad.js']);
+  assert.match(read('fill-form.js'), /else if \(ad\.isAutomatic\) await runStep\(panel, 'Publish', globalThis\.publishAd\)/);
+  assert.equal(read('fill-form.js').match(/publishAd/g).length, 1);
 });

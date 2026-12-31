@@ -4,6 +4,8 @@ export const DEFAULT_SETTINGS = {
   negotiable: false,
   autoExtend: true,
   payIfSold: true,
+  noPromotion: true,
+  location: '',
   enabled: true,
   parcelSize: 'M',
   carriers: ['InPost Paczkomat'],

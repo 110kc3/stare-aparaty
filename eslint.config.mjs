@@ -1,7 +1,7 @@
 const browserGlobals = Object.fromEntries(
   ['document', 'window', 'chrome', 'indexedDB', 'File', 'URL', 'Event', 'DataTransfer',
     'MutationObserver', 'setTimeout', 'clearTimeout', 'atob', 'btoa',
-    'FormData', 'NodeFilter', 'navigator'].map((name) => [name, 'readonly']),
+    'FormData', 'NodeFilter', 'navigator', 'MouseEvent', 'location'].map((name) => [name, 'readonly']),
 );
 
 export default [

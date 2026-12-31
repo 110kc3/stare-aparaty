@@ -12,3 +12,5 @@ button:disabled { cursor: not-allowed; }
 #delivery label { display: inline-block; margin-right: 1rem; }
 #delivery h2 { font-size: 1.1rem; }
 #carriers { border: 1px solid #d8dfe2; border-radius: 6px; margin-top: .5rem; }
+.actions { flex-direction: column; }
+.main { font-weight: 700; }

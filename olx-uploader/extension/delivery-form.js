@@ -121,9 +121,11 @@ globalThis.deliveryForm = (() => {
   }
 
   async function fill({ enabled, parcelSize, carriers }) {
-    if (!enabled) return 'not changed, off in the settings';
-    if (!await poll(findSection, SECTION_WAIT_MS)) return 'section not found, set it by hand';
-    return [await enable(), await chooseSize(parcelSize), await setCarriers(carriers)].join('; ');
+    if (!enabled) return { ok: true, text: 'not changed, off in the settings' };
+    if (!await poll(findSection, SECTION_WAIT_MS)) return { ok: false, text: 'section not found, set it by hand' };
+    const results = [await enable(), await chooseSize(parcelSize), await setCarriers(carriers)];
+    const ok = results[0] === 'on' && results[1] === `size ${parcelSize}` && results[2].startsWith('only ');
+    return { ok, text: results.join('; ') };
   }
 
   function describe() {

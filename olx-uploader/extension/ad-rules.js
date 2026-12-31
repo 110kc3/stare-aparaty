@@ -8,6 +8,7 @@ export const LIMITS = {
 };
 
 export const PARCEL_SIZES = ['S', 'M', 'L'];
+export const CONDITIONS = ['used', 'damaged', 'new'];
 
 const PHOTO_NAME = /^(.+)-(\d+)\.(jpe?g|png|webp|heic|heif)$/i;
 const PLACEHOLDER = /\[[^\]]*\]/;
@@ -64,6 +65,7 @@ export function findProblems(ad, photos) {
     ...(validPrice ? [] : ['price must be a whole number above 0']),
     ...(ad.category ? [] : ['category is missing']),
     ...(ad.parcelSize === undefined || PARCEL_SIZES.includes(ad.parcelSize) ? [] : ['parcelSize must be S, M or L']),
+    ...(ad.condition === undefined || CONDITIONS.includes(ad.condition) ? [] : ['condition must be used, damaged or new']),
     ...(ad.negotiable === undefined || typeof ad.negotiable === 'boolean' ? [] : ['negotiable must be true or false']),
     ...photoProblems(photos),
   ];
