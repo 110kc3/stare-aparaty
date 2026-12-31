@@ -1,4 +1,5 @@
 import { getAd } from './ad-store.js';
+import { deliveryFor, loadSettings } from './settings.js';
 
 const BASE64_CHUNK = 0x8000;
 
@@ -22,7 +23,8 @@ async function answer(message, tabId) {
   if (!ad) return null;
   if (message.type === 'get-ad') {
     const { id, title, description, price, category } = ad;
-    return { id, title, description, price, category, photoCount: ad.photos.length };
+    const delivery = deliveryFor(ad, await loadSettings());
+    return { id, title, description, price, category, delivery, photoCount: ad.photos.length };
   }
   if (message.type === 'get-photo') {
     const photo = ad.photos[message.index];

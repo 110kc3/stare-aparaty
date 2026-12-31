@@ -8,6 +8,12 @@
 <body>
   <h1>OLX ad list</h1>
   <label class="picker">Choose the ads folder <input id="folder" type="file" webkitdirectory></label>
+  <form id="delivery">
+    <h2>OLX delivery</h2>
+    <label><input type="checkbox" name="enabled"> Turn on OLX delivery</label>
+    <label>Parcel size <select name="parcelSize"></select></label>
+    <fieldset id="carriers"><legend>Carriers to leave on</legend></fieldset>
+  </form>
   <p id="summary" role="status"></p>
   <ul id="ads"></ul>
   <script type="module" src="ad-list.js"></script>

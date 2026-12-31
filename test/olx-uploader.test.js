@@ -67,7 +67,31 @@ test('checks a folder with photos in a subfolder', async (context) => {
   assert.deepEqual((await checkFolder(folder))[0].problems, []);
 });
 
+test('recognises parcel sizes, carriers and the delivery switch by label', () => {
+  require('../olx-uploader/extension/delivery-rules.js');
+  const { carrierOf, sizeOf, enablesDelivery } = globalThis.deliveryRules;
+  assert.equal(sizeOf('M 19 x 38 x 64 cm, do 25 kg'), 'M');
+  assert.equal(sizeOf('Średnia paczka'), 'M');
+  assert.equal(sizeOf('Rozmiar: S, M, L'), null);
+  assert.equal(sizeOf('Poczta Polska M'), null);
+  assert.equal(carrierOf('Paczkomat® InPost'), 'InPost Paczkomat');
+  assert.equal(carrierOf('Kurier InPost'), 'InPost Kurier');
+  assert.equal(carrierOf('ORLEN Paczka'), 'ORLEN Paczka');
+  assert.equal(enablesDelivery('Przesyłka OLX'), true);
+  assert.equal(enablesDelivery('Darmowa dostawa: pokryj koszt przesyłki'), false);
+  assert.equal(enablesDelivery('Bez przesyłki'), false);
+  assert.equal(enablesDelivery('Akceptuję regulamin Przesyłki OLX'), false);
+});
+
+test('rejects an unknown parcel size', async () => {
+  const { findProblems } = await rules;
+  assert.deepEqual(findProblems({ ...ad, parcelSize: 'S' }, [photo]), []);
+  assert.match(findProblems({ ...ad, parcelSize: 'medium' }, [photo])[0], /parcelSize/);
+});
+
 test('the extension never submits the OLX form', () => {
-  const source = fs.readFileSync(path.join(__dirname, '../olx-uploader/extension/fill-form.js'), 'utf8');
-  assert.doesNotMatch(source, /submit/i);
+  for (const file of ['fill-form.js', 'delivery-form.js', 'delivery-rules.js']) {
+    const source = fs.readFileSync(path.join(__dirname, '../olx-uploader/extension', file), 'utf8');
+    assert.doesNotMatch(source, /submit/i);
+  }
 });

@@ -7,6 +7,8 @@ export const LIMITS = {
   photoBytesMax: 5 * 1000 * 1000,
 };
 
+export const PARCEL_SIZES = ['S', 'M', 'L'];
+
 const PHOTO_NAME = /^(.+)-(\d+)\.(jpe?g|png|webp|heic|heif)$/i;
 const PLACEHOLDER = /\[[^\]]*\]/;
 const EMAIL = /\S+@\S+\.\S+/;
@@ -61,6 +63,7 @@ export function findProblems(ad, photos) {
     ...textProblems('description', ad.description ?? '', LIMITS.descriptionMin, LIMITS.descriptionMax),
     ...(validPrice ? [] : ['price must be a whole number above 0']),
     ...(ad.category ? [] : ['category is missing']),
+    ...(ad.parcelSize === undefined || PARCEL_SIZES.includes(ad.parcelSize) ? [] : ['parcelSize must be S, M or L']),
     ...photoProblems(photos),
   ];
 }

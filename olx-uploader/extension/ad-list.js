@@ -1,5 +1,6 @@
-import { findProblems, parseAds, photosForAd } from './ad-rules.js';
+import { PARCEL_SIZES, findProblems, parseAds, photosForAd } from './ad-rules.js';
 import { listAds, replaceAds, saveAd } from './ad-store.js';
+import { CARRIERS, loadSettings, saveSettings } from './settings.js';
 
 const FORM_URL = 'https://www.olx.pl/adding/';
 const MIME_BY_EXTENSION = {
@@ -9,6 +10,7 @@ const MIME_BY_EXTENSION = {
 
 const summary = document.querySelector('#summary');
 const list = document.querySelector('#ads');
+const deliveryForm = document.querySelector('#delivery');
 
 function withMimeType(file) {
   const extension = file.name.split('.').pop().toLowerCase();
@@ -42,7 +44,7 @@ function adRow(ad) {
   const problems = findProblems(ad, ad.photos);
   const text = element('div', {},
     element('strong', { textContent: `${ad.id} — ${ad.title}` }),
-    element('p', { className: 'details', textContent: `${ad.price} zł · ${ad.category} · ${ad.photos.length} photos` }),
+    element('p', { className: 'details', textContent: `${ad.price} zł · ${ad.category} · ${ad.photos.length} photos${ad.parcelSize ? ` · parcel ${ad.parcelSize}` : ''}` }),
     element('p', { className: 'problems', textContent: problems.join('; ') }));
   const actions = element('div', { className: 'actions' },
     element('button', {
@@ -76,6 +78,25 @@ async function loadFolder(files) {
   })));
 }
 
+async function renderSettings() {
+  const { enabled, parcelSize, carriers } = await loadSettings();
+  deliveryForm.enabled.checked = enabled;
+  deliveryForm.parcelSize.append(...PARCEL_SIZES.map((size) => element('option', { value: size, textContent: size })));
+  deliveryForm.parcelSize.value = parcelSize;
+  document.querySelector('#carriers').append(...CARRIERS.map((carrier) => element('label', {},
+    element('input', { type: 'checkbox', name: 'carrier', value: carrier, checked: carriers.includes(carrier) }),
+    ` ${carrier}`)));
+}
+
+deliveryForm.addEventListener('change', () => {
+  const values = new FormData(deliveryForm);
+  saveSettings({
+    enabled: values.has('enabled'),
+    parcelSize: values.get('parcelSize'),
+    carriers: values.getAll('carrier'),
+  });
+});
+
 document.querySelector('#folder').addEventListener('change', async (event) => {
   try {
     await loadFolder([...event.target.files]);
@@ -86,3 +107,4 @@ document.querySelector('#folder').addEventListener('change', async (event) => {
 });
 
 render();
+renderSettings();

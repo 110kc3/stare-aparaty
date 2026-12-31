@@ -1,11 +1,15 @@
 const FIELD_WAIT_MS = 15000;
 const CATEGORY_WAIT_MS = 5 * 60 * 1000;
+const FORM_WAIT_MS = 30000;
+const NEXT_LABEL = 'Dalej';
 const SELECTORS = {
   title: '[data-testid="posting-title"]',
-  description: '[data-cy="posting-description-text"], #posting-description-text',
+  description: '[data-testid="posting-description-text-area"], [data-testid="description-field-wrapper"], '
+    + '[data-cy="description-field-wrapper"], [data-cy="posting-description-text"], #posting-description-text',
   price: '[data-testid="price-input"]',
   photoInput: '[data-testid="attach-photos-input"]',
   uploadedPhoto: '[data-cy="photo-icon"][data-testid^="PhotoItem"] img',
+  category: '[data-testid="posting-select-category"], [data-testid="category-field-container"]',
   suggestedCategory: '[data-testid="posting-suggested-categories-item"]',
 };
 
@@ -51,14 +55,35 @@ async function fillText(selector, value, timeoutMs = FIELD_WAIT_MS) {
   return 'filled';
 }
 
+function findNextButton() {
+  if (document.querySelector(SELECTORS.photoInput) || editableIn(SELECTORS.description)) return null;
+  return [...document.querySelectorAll('button')]
+    .find((button) => button.textContent.trim() === NEXT_LABEL && !button.disabled);
+}
+
+async function openFullForm() {
+  const isFullForm = () => document.querySelector(SELECTORS.photoInput) || editableIn(SELECTORS.description);
+  const ready = await waitFor(() => isFullForm() || findNextButton(), FIELD_WAIT_MS);
+  if (!ready) return `click ${NEXT_LABEL} yourself`;
+  findNextButton()?.click();
+  return await waitFor(isFullForm, FORM_WAIT_MS) ? 'open' : `click ${NEXT_LABEL} yourself, then fill again`;
+}
+
+function isCategoryChosen(category) {
+  return [...document.querySelectorAll(SELECTORS.category)].some((node) =>
+    !node.querySelector(SELECTORS.suggestedCategory) && node.textContent.includes(category));
+}
+
 function findSuggestedCategory(category) {
   return [...document.querySelectorAll(SELECTORS.suggestedCategory)]
     .find((node) => node.textContent.includes(category));
 }
 
 async function pickCategory(category) {
-  const suggestion = await waitFor(() => findSuggestedCategory(category), FIELD_WAIT_MS);
-  if (!suggestion) return `choose Elektronika > Fotografia > ${category}`;
+  const found = await waitFor(() => isCategoryChosen(category) || findSuggestedCategory(category), FIELD_WAIT_MS);
+  if (isCategoryChosen(category)) return `${category} already chosen, check it`;
+  const suggestion = findSuggestedCategory(category);
+  if (!found || !suggestion) return `choose Elektronika > Fotografia > ${category}`;
   suggestion.click();
   return `${category} chosen, check it`;
 }
@@ -96,13 +121,15 @@ function createPanel(ad) {
     <section>
       <h2></h2>
       <p>If OLX asks about an unfinished ad, start a new one first.</p>
-      <button type="button">Fill this form</button>
+      <button type="button" id="fill">Fill this form</button>
+      <button type="button" id="details">Copy delivery details</button>
       <ul></ul>
     </section>`;
   root.querySelector('h2').textContent = `${ad.id} — ${ad.title}`;
   document.body.append(host);
   return {
-    button: root.querySelector('button'),
+    button: root.querySelector('#fill'),
+    detailsButton: root.querySelector('#details'),
     clear: () => root.querySelector('ul').replaceChildren(),
     report: (text) => {
       const line = document.createElement('li');
@@ -125,11 +152,13 @@ async function runStep(panel, label, step) {
 async function fillForm(ad, panel) {
   panel.clear();
   await runStep(panel, 'Title', () => fillText(SELECTORS.title, ad.title));
+  await runStep(panel, 'Form', openFullForm);
   await runStep(panel, 'Category', () => pickCategory(ad.category));
   await runStep(panel, 'Photos', () => attachPhotos(ad.photoCount));
   await runStep(panel, 'Description', () => fillText(SELECTORS.description, ad.description));
   await runStep(panel, 'Price', () => fillText(SELECTORS.price, String(ad.price), CATEGORY_WAIT_MS));
-  panel.report('You: set the condition, location and delivery');
+  await runStep(panel, 'Delivery', () => globalThis.deliveryForm.fill(ad.delivery));
+  panel.report('You: set the condition and location, and check the delivery');
   panel.report('You: check any fee, then publish');
 }
 
@@ -142,6 +171,10 @@ async function start() {
     await fillForm(ad, panel);
     panel.button.disabled = false;
   });
+  panel.detailsButton.addEventListener('click', () => runStep(panel, 'Delivery details', async () => {
+    await navigator.clipboard.writeText(globalThis.deliveryForm.describe());
+    return 'copied, paste them to Claude';
+  }));
 }
 
 start();
