@@ -37,22 +37,26 @@
 
 ## Pelny katalog aparatow
 
-Wygenerowane z olx_meta.json przy ostatnim buildzie. Dostepne: 25, sprzedane: 0.
+Wygenerowane z olx_meta.json przy ostatnim buildzie. Dostepne: 29, sprzedane: 0.
 
 ### Dostepne
 
 - Analogowy aparat Yashica 35W, sprawny w bardzo dobrym stanie, na film Gliwice Wojska Polskiego — 299 zł (wczesniej 390 zł) — https://www.olx.pl/d/oferta/analogowy-aparat-yashica-35w-sprawny-w-bardzo-dobrym-stanie-na-film-CID99-ID130b45.html
 - Aparat analogowy pudełkowy Coronet Ambassador, sprawny Gliwice Sikornik — 70 zł (wczesniej 80 zł) — https://www.olx.pl/d/oferta/aparat-analogowy-pudelkowy-coronet-ambassador-sprawny-CID4042-ID17hzHB.html
 - Aparat analogowy Samsung AF Zoom 777i 35-70mm Gliwice Sikornik — 250 zł — https://www.olx.pl/d/oferta/aparat-analogowy-samsung-af-zoom-777i-35-70mm-CID99-ID1d29ZB.html
+- Aparat na film Chinon CE-5 z Auto Chinon 50mm f/1.9 Chinon PW-530 Gliwice Sikornik — 500 zł — https://www.olx.pl/d/oferta/aparat-na-film-chinon-ce-5-z-auto-chinon-50mm-f-1-9-chinon-pw-530-CID99-ID12T9tS.html
 - Aparat na film: Chinon Auto GX Motorized Focus Free z futerałem Gliwice Sikornik — 50 zł (wczesniej 60 zł) — https://www.olx.pl/d/oferta/aparat-na-film-chinon-auto-gx-motorized-focus-free-z-futeralem-CID99-ID13I4Bv.html
 - Aparat PETRI FT EE FULLY AUTOMATIC z Petri C.C Auto 55mm F/1.8 na film Gliwice Sikornik — 299 zł (wczesniej 400 zł) — https://www.olx.pl/d/oferta/aparat-petri-ft-ee-fully-automatic-z-petri-c-c-auto-55mm-f-1-8-na-film-CID99-ID12T8Az.html
 - Aparat Yashica FX-2 z obiektywem Super Paragon PMC II Auto Tele Zoom Gliwice Wojska Polskiego — 139 zł (wczesniej 180 zł) — https://www.olx.pl/d/oferta/aparat-yashica-fx-2-z-obiektywem-super-paragon-pmc-ii-auto-tele-zoom-CID4042-ID13GFxk.html
 - Aparaty na film Kodak Duaflex II, Brownie Cresta 3, Retina If Gliwice Sikornik — 250 zł (wczesniej 350 zł) — https://www.olx.pl/d/oferta/aparaty-na-film-kodak-duaflex-ii-brownie-cresta-3-retina-if-CID4042-ID13Iqft.html
 - Kolekcja aparatów Canon EOS analogi cyfrowe i manualne Gierałtowice — 1200 zł (wczesniej 1700 zł) — https://www.olx.pl/d/oferta/kolekcja-aparatow-canon-eos-analogi-cyfrowe-i-manualne-CID99-ID14b1Zp.html
 - Obiektyw Auto Chinon 28mm f/2.8 Multi-Coated Pentax K Gliwice Sikornik — 159 zł — https://www.olx.pl/d/oferta/obiektyw-auto-chinon-28mm-f-2-8-multi-coated-pentax-k-CID99-ID1dUwlZ.html
+- Obiektyw Centon MC 70-210mm f/4-5.6 Pentax K / Ricoh Gliwice Sikornik — 79 zł — https://www.olx.pl/d/oferta/obiektyw-centon-mc-70-210mm-f-4-5-6-pentax-k-ricoh-CID99-ID1dUvlF.html
+- Obiektyw Exakta MC Macro 70-300mm f/4.5-5.8 Pentax K Gliwice Sikornik — 79 zł — https://www.olx.pl/d/oferta/obiektyw-exakta-mc-macro-70-300mm-f-4-5-5-8-pentax-k-CID99-ID1dUvbq.html
 - Obiektyw Makinon 35-70mm f/2.8 Macro Pentax K + futerał Gliwice Wojska Polskiego — 129 zł — https://www.olx.pl/d/oferta/obiektyw-makinon-35-70mm-f-2-8-macro-pentax-k-futeral-CID99-ID1dUwp4.html
 - Obiektyw Miranda MC Macro 70-210mm f/4.5-5.6 Canon FD Gliwice Sikornik — 99 zł — https://www.olx.pl/d/oferta/obiektyw-miranda-mc-macro-70-210mm-f-4-5-5-6-canon-fd-CID99-ID1dUwOG.html
 - Obiektyw Nikon 16-35mm f/4G ED VR AF-S, uszkodzony, na części Gliwice Sikornik — 199 zł — https://www.olx.pl/d/oferta/obiektyw-nikon-16-35mm-f-4g-ed-vr-af-s-uszkodzony-na-czesci-CID99-ID1dUuIZ.html
+- Obiektyw Pentacon Prakticar 50mm f/1.8 Praktica B Gliwice Sikornik — 119 zł — https://www.olx.pl/d/oferta/obiektyw-pentacon-prakticar-50mm-f-1-8-praktica-b-CID99-ID1dUvGH.html
 - Obiektyw Sigma Zoom-K 70-210mm f/4-5.6 Pentax K Gliwice Sikornik — 89 zł — https://www.olx.pl/d/oferta/obiektyw-sigma-zoom-k-70-210mm-f-4-5-6-pentax-k-CID99-ID1dUwxB.html
 - Obiektyw Tamron 28mm f/2.8 BBAR Multi C Konica AR + futerał Gliwice Sikornik — 179 zł — https://www.olx.pl/d/oferta/obiektyw-tamron-28mm-f-2-8-bbar-multi-c-konica-ar-futeral-CID99-ID1dUwkf.html
 - Obiektyw Tamron 70-210mm f/3.8-4 Adaptall-2 + filtr Hoya Gliwice Wojska Polskiego — 129 zł — https://www.olx.pl/d/oferta/obiektyw-tamron-70-210mm-f-3-8-4-adaptall-2-filtr-hoya-CID99-ID1dUwra.html
