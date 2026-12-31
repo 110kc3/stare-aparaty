@@ -122,6 +122,8 @@ test('recognises only a free way to skip promotion', () => {
   assert.equal(isNoPromotionButton('Promuj'), false);
   assert.equal(globalThis.planRules.isConfirmNoPromotionButton('Tak, rezygnuję'), true);
   assert.equal(globalThis.planRules.isConfirmNoPromotionButton('Nie'), false);
+  assert.equal(globalThis.planRules.reportsProblem('Coś poszło nie tak'), true);
+  assert.equal(globalThis.planRules.reportsProblem('Gotowe'), false);
 });
 
 test('rejects an unknown condition', async () => {

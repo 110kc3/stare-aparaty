@@ -69,6 +69,7 @@ After a change in the folder, choose it again. Published marks are kept.
 
 - The location stays as OLX fills it. The location in the settings is used only when the field is empty.
 - If OLX asks about an unfinished ad, the extension waits for your answer. It does not delete the unfinished ad.
+- After **List on OLX**, the tab closes about 5 seconds after OLX leaves the last step. It stays open if the page reports a problem. Tabs from **Open form** stay open.
 - An ad with an open form tab cannot be opened a second time.
 
 ## Negotiable price
@@ -78,6 +79,8 @@ Each ad in the list has the checkbox **Do negocjacji**. The setting **Negotiable
 ## Payment page
 
 Some categories cost money, for example Obiektywy. OLX then shows the page „Aktywuj ogłoszenie”. With the setting **Choose “Zapłać, jeśli sprzedasz”** (on by default) the extension presses „Wybierz i dodaj ogłoszenie (0 zł)”, which publishes the ad. OLX takes a commission after a sale. On 2026-12-31 this was 4%, maximum 50 zł.
+
+OLX can open this page with a package of several ads selected. The extension then chooses 1 under „Liczba ogłoszeń”, so that the 0 zł button appears. It does this only when the page shows the title of the ad.
 
 The extension presses the button only when all of these are true:
 
@@ -104,6 +107,6 @@ OLX loads the delivery section from separate code that is not public. The extens
 
 Checked on 2026-12-25 in the OLX form code: title 16–70 characters, 8 photos in the photography categories, 5 MB for each photo. The API documentation gives 80–9000 characters for the description.
 
-The selectors in `fill-form.js` come from the published OLX form code. The owner tested version 0.1.0 on the live form on 2026-12-31: title, photos and price worked. Version 0.2.0 adds the first screen, the desktop description field and delivery. Version 0.3.0 adds auto-extend. Version 0.4.0 adds the negotiable price and the payment page; the text of that page comes from the owner, not from the OLX code. Version 0.5.0 adds the automatic mode and „Nie promuj”. The live test on 2026-12-31 stopped at the condition and the carriers, and at the window „Rezygnujesz z promowania?”. Version 0.5.1 changes these three steps. They were tested in Chromium on a React copy of the form, because OLX refuses automated browsers; the live test is pending. If OLX changes the form, the panel names each field that must be filled by hand.
+The selectors in `fill-form.js` come from the published OLX form code. The owner tested version 0.1.0 on the live form on 2026-12-31: title, photos and price worked. Version 0.2.0 adds the first screen, the desktop description field and delivery. Version 0.3.0 adds auto-extend. Version 0.4.0 adds the negotiable price and the payment page; the text of that page comes from the owner, not from the OLX code. Version 0.5.0 adds the automatic mode and „Nie promuj”. The live test on 2026-12-31 stopped at the condition and the carriers, and at the window „Rezygnujesz z promowania?”. Version 0.5.1 changes these three steps. In the next live test the form was published, and the payment page opened with 5 ads selected. Version 0.5.2 chooses 1 ad and closes the tab at the end. They were tested in Chromium on a React copy of the form, because OLX refuses automated browsers; the live test is pending. If OLX changes the form, the panel names each field that must be filled by hand.
 
 The [OLX terms](https://pomoc.olx.pl/olxplhelp/s/article/aktualny-regulamin-V32-olx) allow one private account for each person and one ad for each item in free categories. Ads over the free limit of a category cost money.
