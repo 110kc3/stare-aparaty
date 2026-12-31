@@ -1,5 +1,5 @@
 import { getAd } from './ad-store.js';
-import { deliveryFor, loadSettings } from './settings.js';
+import { deliveryFor, isNegotiable, loadSettings } from './settings.js';
 
 const BASE64_CHUNK = 0x8000;
 
@@ -18,6 +18,13 @@ async function adForTab(tabId) {
   return adId ? getAd(adId) : undefined;
 }
 
+const planKey = (tabId) => `plan-${tabId}`;
+
+async function isPlanChosen(tabId) {
+  const key = planKey(tabId);
+  return Boolean((await chrome.storage.session.get(key))[key]);
+}
+
 async function answer(message, tabId) {
   const ad = await adForTab(tabId);
   if (!ad) return null;
@@ -25,7 +32,17 @@ async function answer(message, tabId) {
     const { id, title, description, price, category } = ad;
     const settings = await loadSettings();
     const delivery = deliveryFor(ad, settings);
-    return { id, title, description, price, category, delivery, autoExtend: settings.autoExtend, photoCount: ad.photos.length };
+    const { autoExtend } = settings;
+    const negotiable = isNegotiable(ad, settings);
+    return { id, title, description, price, category, delivery, autoExtend, negotiable, photoCount: ad.photos.length };
+  }
+  if (message.type === 'get-plan-request') {
+    const { payIfSold } = await loadSettings();
+    return payIfSold && !await isPlanChosen(tabId) ? { title: ad.title } : null;
+  }
+  if (message.type === 'plan-chosen') {
+    await chrome.storage.session.set({ [planKey(tabId)]: true });
+    return true;
   }
   if (message.type === 'get-photo') {
     const photo = ad.photos[message.index];

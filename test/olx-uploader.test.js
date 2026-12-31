@@ -89,6 +89,29 @@ test('rejects an unknown parcel size', async () => {
   assert.match(findProblems({ ...ad, parcelSize: 'medium' }, [photo])[0], /parcelSize/);
 });
 
+test('chooses only the plan that costs nothing now', () => {
+  require('../olx-uploader/extension/plan-rules.js');
+  const { isFreePlanButton, isPayIfSoldCard, mentionsAd } = globalThis.planRules;
+  assert.equal(isFreePlanButton('Wybierz i dodaj ogłoszenie (0\u00a0zł)'), true);
+  assert.equal(isFreePlanButton('Wybierz i dodaj ogłoszenie (11,21 zł)'), false);
+  assert.equal(isFreePlanButton('Wybierz i dodaj ogłoszenie (10 zł)'), false);
+  assert.equal(isFreePlanButton('Wybierz'), false);
+  assert.equal(isPayIfSoldCard('Zapłać, jeśli sprzedasz 0 zł + 4% wartości przedmiotu'), true);
+  assert.equal(isPayIfSoldCard('Standard 0,37 zł dziennie'), false);
+  assert.equal(isPayIfSoldCard('Zapłać, jeśli sprzedasz 0 zł Standard 0,37 zł dziennie'), false);
+  assert.equal(mentionsAd('Ogłoszenie „Obiektyw  Tamron" powstało', 'Obiektyw Tamron'), true);
+  assert.equal(mentionsAd('Ogłoszenie „Obiektyw Sigma" powstało', 'Obiektyw Tamron'), false);
+});
+
+test('an ad choice for a negotiable price wins over the file and the default', async () => {
+  const { isNegotiable } = await import('../olx-uploader/extension/settings.js');
+  const { findProblems } = await rules;
+  assert.equal(isNegotiable(ad, { negotiable: true }), true);
+  assert.equal(isNegotiable({ ...ad, negotiable: false }, { negotiable: true }), false);
+  assert.equal(isNegotiable({ ...ad, negotiable: false, negotiableChoice: true }, { negotiable: false }), true);
+  assert.match(findProblems({ ...ad, negotiable: 'yes' }, [photo])[0], /negotiable/);
+});
+
 test('the extension never submits the OLX form', () => {
   for (const file of ['fill-form.js', 'delivery-form.js', 'delivery-rules.js']) {
     const source = fs.readFileSync(path.join(__dirname, '../olx-uploader/extension', file), 'utf8');

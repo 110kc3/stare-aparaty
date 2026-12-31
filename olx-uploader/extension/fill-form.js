@@ -1,6 +1,8 @@
 const FIELD_WAIT_MS = 15000;
 const CATEGORY_WAIT_MS = 5 * 60 * 1000;
 const FORM_WAIT_MS = 30000;
+const OPTIONAL_FIELD_WAIT_MS = 2000;
+const NEGOTIABLE_LABEL = /negocjac/i;
 const NEXT_LABEL = 'Dalej';
 const SELECTORS = {
   title: '[data-testid="posting-title"]',
@@ -11,6 +13,7 @@ const SELECTORS = {
   uploadedPhoto: '[data-cy="photo-icon"][data-testid^="PhotoItem"] img',
   category: '[data-testid="posting-select-category"], [data-testid="category-field-container"]',
   autoExtend: 'input#auto-extension, button#auto-extension, [role="switch"]#auto-extension',
+  negotiable: 'input#nexus-input, button#nexus-input, input[id$="-arranged"], button[id$="-arranged"]',
   suggestedCategory: '[data-testid="posting-suggested-categories-item"]',
 };
 
@@ -107,10 +110,14 @@ async function attachPhotos(photoCount) {
   return `${photoCount} sent, wait for the upload`;
 }
 
-async function setAutoExtend(wanted) {
-  const find = () => document.querySelector(SELECTORS.autoExtend);
-  const toggle = await waitFor(find, FIELD_WAIT_MS);
-  if (!toggle) return 'switch not found, set it by hand';
+const findAutoExtend = () => document.querySelector(SELECTORS.autoExtend);
+
+const findNegotiable = () => document.querySelector(SELECTORS.negotiable)
+  ?? globalThis.deliveryForm.findToggle(NEGOTIABLE_LABEL);
+
+async function setSwitch(find, wanted) {
+  const toggle = await waitFor(find, wanted ? FIELD_WAIT_MS : OPTIONAL_FIELD_WAIT_MS);
+  if (!toggle) return wanted ? 'switch not found, set it by hand' : 'switch not found, check that it is off';
   const isSet = () => globalThis.deliveryForm.isOn(find() ?? toggle) === wanted;
   if (globalThis.deliveryForm.isOn(toggle) === null) return 'state not readable, set it by hand';
   if (!isSet()) toggle.click();
@@ -168,7 +175,8 @@ async function fillForm(ad, panel) {
   await runStep(panel, 'Photos', () => attachPhotos(ad.photoCount));
   await runStep(panel, 'Description', () => fillText(SELECTORS.description, ad.description));
   await runStep(panel, 'Price', () => fillText(SELECTORS.price, String(ad.price), CATEGORY_WAIT_MS));
-  await runStep(panel, 'Auto-extend', () => setAutoExtend(ad.autoExtend));
+  await runStep(panel, 'Negotiable price', () => setSwitch(findNegotiable, ad.negotiable));
+  await runStep(panel, 'Auto-extend', () => setSwitch(findAutoExtend, ad.autoExtend));
   await runStep(panel, 'Delivery', () => globalThis.deliveryForm.fill(ad.delivery));
   panel.report('You: set the condition and location, and check the delivery');
   panel.report('You: check any fee, then publish');

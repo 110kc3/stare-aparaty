@@ -32,11 +32,13 @@ export async function saveAd(ad) {
 }
 
 export async function replaceAds(ads) {
-  const publishedById = new Map((await listAds()).map((ad) => [ad.id, ad.publishedAt]));
+  const previousById = new Map((await listAds()).map((ad) => [ad.id, ad]));
   const store = await adStore('readwrite');
   store.clear();
-  ads.forEach((ad, position) =>
-    store.put({ ...ad, position, publishedAt: publishedById.get(ad.id) ?? null }));
+  ads.forEach((ad, position) => {
+    const { publishedAt = null, negotiableChoice } = previousById.get(ad.id) ?? {};
+    store.put({ ...ad, position, publishedAt, negotiableChoice });
+  });
   return new Promise((resolve, reject) => {
     store.transaction.oncomplete = () => resolve();
     store.transaction.onerror = () => reject(store.transaction.error);

@@ -78,6 +78,10 @@ globalThis.deliveryForm = (() => {
     return [...new Set(controls)].map((control) => ({ control, label: labelOf(control), on: isOn(control) }));
   }
 
+  function findToggle(pattern) {
+    return [...document.querySelectorAll(TOGGLES)].find((control) => pattern.test(labelOf(control))) ?? null;
+  }
+
   async function press({ control }) {
     control.click();
     await pause(POLL_MS);
@@ -133,5 +137,5 @@ globalThis.deliveryForm = (() => {
     return [`delivery section ${found ? 'found' : 'not found'}`, ...lines].join('\n');
   }
 
-  return { fill, describe, isOn };
+  return { fill, describe, isOn, findToggle };
 })();

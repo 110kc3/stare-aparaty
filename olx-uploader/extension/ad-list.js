@@ -1,6 +1,6 @@
 import { PARCEL_SIZES, findProblems, parseAds, photosForAd } from './ad-rules.js';
 import { listAds, replaceAds, saveAd } from './ad-store.js';
-import { CARRIERS, loadSettings, saveSettings } from './settings.js';
+import { CARRIERS, isNegotiable, loadSettings, saveSettings } from './settings.js';
 
 const FORM_URL = 'https://www.olx.pl/adding/';
 const MIME_BY_EXTENSION = {
@@ -34,17 +34,27 @@ async function togglePublished(ad) {
   await render();
 }
 
+async function chooseNegotiable(ad, negotiableChoice) {
+  await saveAd({ ...ad, negotiableChoice });
+  await render();
+}
+
 function thumbnail(ad) {
   const image = element('img', { alt: '' });
   if (ad.photos[0]) image.src = URL.createObjectURL(ad.photos[0]);
   return image;
 }
 
-function adRow(ad) {
+function adRow(ad, settings) {
   const problems = findProblems(ad, ad.photos);
   const text = element('div', {},
     element('strong', { textContent: `${ad.id} — ${ad.title}` }),
     element('p', { className: 'details', textContent: `${ad.price} zł · ${ad.category} · ${ad.photos.length} photos${ad.parcelSize ? ` · parcel ${ad.parcelSize}` : ''}` }),
+    element('label', {}, element('input', {
+      type: 'checkbox',
+      checked: isNegotiable(ad, settings),
+      onchange: (event) => chooseNegotiable(ad, event.target.checked),
+    }), ' Do negocjacji'),
     element('p', { className: 'problems', textContent: problems.join('; ') }));
   const actions = element('div', { className: 'actions' },
     element('button', {
@@ -60,11 +70,12 @@ function adRow(ad) {
 }
 
 async function render() {
+  const settings = await loadSettings();
   const ads = (await listAds()).sort((left, right) => left.position - right.position);
   const published = ads.filter((ad) => ad.publishedAt).length;
   const ready = ads.filter((ad) => !ad.publishedAt && findProblems(ad, ad.photos).length === 0).length;
   summary.textContent = `${ads.length} ads: ${ready} ready, ${published} published`;
-  list.replaceChildren(...ads.map(adRow));
+  list.replaceChildren(...ads.map((ad) => adRow(ad, settings)));
 }
 
 async function loadFolder(files) {
@@ -79,7 +90,9 @@ async function loadFolder(files) {
 }
 
 async function renderSettings() {
-  const { autoExtend, enabled, parcelSize, carriers } = await loadSettings();
+  const { negotiable, payIfSold, autoExtend, enabled, parcelSize, carriers } = await loadSettings();
+  deliveryForm.negotiable.checked = negotiable;
+  deliveryForm.payIfSold.checked = payIfSold;
   deliveryForm.autoExtend.checked = autoExtend;
   deliveryForm.enabled.checked = enabled;
   deliveryForm.parcelSize.append(...PARCEL_SIZES.map((size) => element('option', { value: size, textContent: size })));
@@ -89,14 +102,17 @@ async function renderSettings() {
     ` ${carrier}`)));
 }
 
-deliveryForm.addEventListener('change', () => {
+deliveryForm.addEventListener('change', async () => {
   const values = new FormData(deliveryForm);
-  saveSettings({
+  await saveSettings({
+    negotiable: values.has('negotiable'),
+    payIfSold: values.has('payIfSold'),
     autoExtend: values.has('autoExtend'),
     enabled: values.has('enabled'),
     parcelSize: values.get('parcelSize'),
     carriers: values.getAll('carrier'),
   });
+  await render();
 });
 
 document.querySelector('#folder').addEventListener('change', async (event) => {

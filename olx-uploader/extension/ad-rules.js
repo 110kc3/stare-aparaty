@@ -64,6 +64,7 @@ export function findProblems(ad, photos) {
     ...(validPrice ? [] : ['price must be a whole number above 0']),
     ...(ad.category ? [] : ['category is missing']),
     ...(ad.parcelSize === undefined || PARCEL_SIZES.includes(ad.parcelSize) ? [] : ['parcelSize must be S, M or L']),
+    ...(ad.negotiable === undefined || typeof ad.negotiable === 'boolean' ? [] : ['negotiable must be true or false']),
     ...photoProblems(photos),
   ];
 }
