@@ -1,6 +1,6 @@
 # OLX ad filler
 
-A Chrome extension that fills the OLX ad form from a local folder. It fills the title, category, photos, description and price. You set the condition, location and delivery, check any fee, and publish each ad yourself. The extension never presses the publish button and does not read your password.
+A Chrome extension that fills the OLX ad form from a local folder. It fills the title, passes the first screen, and fills the category, photos, description, price and OLX delivery. You set the condition and location, check the delivery and any fee, and publish each ad yourself. The extension never presses the publish button and does not read your password.
 
 ## Why not the OLX API
 
@@ -34,6 +34,7 @@ olx-ads/
 
 - Photo names are `<id>-<number>`. Number 1 is the main photo.
 - `category` is the last level under Elektronika > Fotografia, for example `Obiektywy` or `Aparaty analogowe`.
+- `parcelSize` is optional: `S`, `M` or `L`. It replaces the default size for this ad.
 - Text in square brackets marks a missing fact. An ad with such text cannot be opened.
 
 Check the folder:
@@ -59,10 +60,16 @@ node olx-uploader/check-ads.js ~/olx-ads
 
 After a change in the folder, choose it again. Published marks are kept.
 
+## Delivery settings
+
+The ad list page has the delivery settings: on or off, the default parcel size (`M`) and the carriers to leave on (only `InPost Paczkomat`). The extension turns the other carriers off. It never turns on an option that makes the seller pay for the delivery.
+
+OLX loads the delivery section from separate code that is not public. The extension therefore finds the switch, sizes and carriers by their visible labels. If a label does not match, it reports this and changes nothing for that part. **Copy delivery details** in the panel copies the labels and states of the section, so that the match can be corrected.
+
 ## Limits
 
 Checked on 2026-12-25 in the OLX form code: title 16–70 characters, 8 photos in the photography categories, 5 MB for each photo. The API documentation gives 80–9000 characters for the description.
 
-The selectors in `fill-form.js` come from the published OLX form code. The flow was tested in Chromium on a React copy of the form, not on the live form, because OLX refuses automated browsers. If OLX changes the form, the panel names each field that must be filled by hand.
+The selectors in `fill-form.js` come from the published OLX form code. The owner tested version 0.1.0 on the live form on 2026-12-31: title, photos and price worked. Version 0.2.0 adds the first screen, the desktop description field and delivery. It was tested in Chromium on a React copy of the form, because OLX refuses automated browsers; the live test is pending. If OLX changes the form, the panel names each field that must be filled by hand.
 
 The [OLX terms](https://pomoc.olx.pl/olxplhelp/s/article/aktualny-regulamin-V32-olx) allow one private account for each person and one ad for each item in free categories. Ads over the free limit of a category cost money.
