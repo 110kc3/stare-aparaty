@@ -44,7 +44,6 @@ Wygenerowane z olx_meta.json przy ostatnim buildzie. Dostepne: 25, sprzedane: 0.
 - Analogowy aparat Yashica 35W, sprawny w bardzo dobrym stanie, na film Gliwice Wojska Polskiego — 299 zł (wczesniej 390 zł) — https://www.olx.pl/d/oferta/analogowy-aparat-yashica-35w-sprawny-w-bardzo-dobrym-stanie-na-film-CID99-ID130b45.html
 - Aparat analogowy pudełkowy Coronet Ambassador, sprawny Gliwice Sikornik — 70 zł (wczesniej 80 zł) — https://www.olx.pl/d/oferta/aparat-analogowy-pudelkowy-coronet-ambassador-sprawny-CID4042-ID17hzHB.html
 - Aparat analogowy Samsung AF Zoom 777i 35-70mm Gliwice Sikornik — 250 zł — https://www.olx.pl/d/oferta/aparat-analogowy-samsung-af-zoom-777i-35-70mm-CID99-ID1d29ZB.html
-- Aparat na film Chinon CE-5 z Auto Chinon 50mm f/1.9 Chinon PW-530 Gliwice Sikornik — 500 zł — https://www.olx.pl/d/oferta/aparat-na-film-chinon-ce-5-z-auto-chinon-50mm-f-1-9-chinon-pw-530-CID99-ID12T9tS.html
 - Aparat na film: Chinon Auto GX Motorized Focus Free z futerałem Gliwice Sikornik — 50 zł (wczesniej 60 zł) — https://www.olx.pl/d/oferta/aparat-na-film-chinon-auto-gx-motorized-focus-free-z-futeralem-CID99-ID13I4Bv.html
 - Aparat PETRI FT EE FULLY AUTOMATIC z Petri C.C Auto 55mm F/1.8 na film Gliwice Sikornik — 299 zł (wczesniej 400 zł) — https://www.olx.pl/d/oferta/aparat-petri-ft-ee-fully-automatic-z-petri-c-c-auto-55mm-f-1-8-na-film-CID99-ID12T8Az.html
 - Aparat Yashica FX-2 z obiektywem Super Paragon PMC II Auto Tele Zoom Gliwice Wojska Polskiego — 139 zł (wczesniej 180 zł) — https://www.olx.pl/d/oferta/aparat-yashica-fx-2-z-obiektywem-super-paragon-pmc-ii-auto-tele-zoom-CID4042-ID13GFxk.html
@@ -59,6 +58,7 @@ Wygenerowane z olx_meta.json przy ostatnim buildzie. Dostepne: 25, sprzedane: 0.
 - Obiektyw Tamron 70-210mm f/3.8-4 Adaptall-2 + filtr Hoya Gliwice Wojska Polskiego — 129 zł — https://www.olx.pl/d/oferta/obiektyw-tamron-70-210mm-f-3-8-4-adaptall-2-filtr-hoya-CID99-ID1dUwra.html
 - Obiektyw Tamron BBAR MC 80-210mm f/3.8-4 Adaptall-2 Gliwice Sikornik — 119 zł — https://www.olx.pl/d/oferta/obiektyw-tamron-bbar-mc-80-210mm-f-3-8-4-adaptall-2-CID99-ID1dUww7.html
 - Obiektyw Tamron CF Tele Macro 80-210mm f/3.8-4 Adaptall-2 Gliwice Sikornik — 129 zł — https://www.olx.pl/d/oferta/obiektyw-tamron-cf-tele-macro-80-210mm-f-3-8-4-adaptall-2-CID99-ID1dUwtR.html
+- Obiektyw Tokina SD 28-70mm f/3.5-4.5 Minolta MD Gliwice Sikornik — 99 zł — https://www.olx.pl/d/oferta/obiektyw-tokina-sd-28-70mm-f-3-5-4-5-minolta-md-CID99-ID1dUvjd.html
 - Obiektyw Unitor Auto Telephoto 135mm f/2.8 Exakta + futerał Gliwice Sikornik — 129 zł — https://www.olx.pl/d/oferta/obiektyw-unitor-auto-telephoto-135mm-f-2-8-exakta-futeral-CID99-ID1dUwzJ.html
 - Obiektyw Vivitar 75-205mm f/3.8 Macro Canon FD, pudełko Gliwice Sikornik — 129 zł — https://www.olx.pl/d/oferta/obiektyw-vivitar-75-205mm-f-3-8-macro-canon-fd-pudelko-CID99-ID1dUwvk.html
 - Olympus AM-100 Quartzdate, aparat kompaktowy na film Gliwice Sikornik — 150 zł (wczesniej 165 zł) — https://www.olx.pl/d/oferta/olympus-am-100-quartzdate-aparat-kompaktowy-na-film-CID99-ID12VaGV.html
